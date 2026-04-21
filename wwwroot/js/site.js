@@ -119,9 +119,12 @@ function setGates(board) {
     if (Config.board.sideInviolacy < 50) Config.board.sideInviolacy = 50;
 
     let sides = [0, 1, 2, 3];
-    const startGateDir = sides[Math.floor(Math.random() * sides.length)];
-    sides.splice(startGateDir, 1);
-    const endGateDir = sides[Math.floor(Math.random() * sides.length)];
+    // const startGateDir = sides[Math.floor(Math.random() * sides.length)];
+    // sides.splice(startGateDir, 1);
+    // const endGateDir = sides[Math.floor(Math.random() * sides.length)];
+    
+    const endGateDir = 1;
+    const startGateDir = 2;
 
     let topIndexes = [];
     let bottomIndexes = [];
@@ -162,97 +165,60 @@ function setGates(board) {
         return newArray;
     }
 
-    console.log(topIndexes);
-    console.log(bottomIndexes);
-    console.log(leftIndexes);
-    console.log(rightIndexes);
-
     const sideRemainder_X = Math.floor(topIndexes.length * (Config.board.sideInviolacy / 100));
     const sideRemainder_Y = Math.floor(leftIndexes.length * (Config.board.sideInviolacy / 100));
-    console.log(sideRemainder_X);
-    console.log(sideRemainder_Y);
     const gatesDir = [startGateDir, endGateDir].join(',');
-    console.log(gatesDir);
     switch (gatesDir) {
         case '0,1':
         case '1,0':
-            console.log('0,1 | 1,0');
-            // TODO: Weź to do FOR
-            switch (gatesDir[0]) {
-                case '0':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
-                    break;
-                case '1':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
-                    break;
-            }
-            switch (gatesDir[2]) {
-                case '0':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
-                    break;
-                case '1':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
-                    break;
+            for (let i = 0; i < gatesDir.length; i+=2) {
+                switch (gatesDir[i]) {
+                    case '0':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
+                        break;
+                    case '1':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
+                        break;
+                }
             }
             break;
         case '0,3':
         case '3,0':
-            console.log('0,3 | 3,0');
-            switch (gatesDir[0]) {
-                case '0':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
-                    break;
-                case '3':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
-                    break;
-            }
-            switch (gatesDir[2]) {
-                case '0':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
-                    break;
-                case '3':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
-                    break;
+            for (let i = 0; i < gatesDir.length; i+=2) {
+                switch (gatesDir[i]) {
+                    case '0':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
+                        break;
+                    case '3':
+                        bottomIndexes = reduceArray_Remainder(sideRemainder_X, bottomIndexes, true);
+                        break;
+                }
             }
             break;
         case '2,1':
         case '1,2':
-            console.log('2,1 | 1,2');
-            switch (gatesDir[0]) {
-                case '2':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
-                    break;
-                case '1':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
-                    break;
-            }
-            switch (gatesDir[2]) {
-                case '2':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
-                    break;
-                case '1':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
-                    break;
+            for (let i = 0; i < gatesDir.length; i+=2) {
+                switch (gatesDir[i]) {
+                    case '2':
+                        rightIndexes = reduceArray_Remainder(sideRemainder_Y, rightIndexes, true);
+                        break;
+                    case '1':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
+                        break;
+                }
             }
             break;
         case '2,3':
         case '3,2':
-            console.log('2,3 | 3,2');
-            switch (gatesDir[0]) {
-                case '2':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
-                    break;
-                case '3':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
-                    break;
-            }
-            switch (gatesDir[2]) {
-                case '2':
-                    leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
-                    break;
-                case '3':
-                    topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
-                    break;
+            for (let i = 0; i < gatesDir.length; i+=2) {
+                switch (gatesDir[i]) {
+                    case '2':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
+                        break;
+                    case '3':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
+                        break;
+                }
             }
             break;
     }
@@ -270,11 +236,6 @@ function setGates(board) {
 
         return newArray;
     }
-
-    console.log(topIndexes);
-    console.log(bottomIndexes);
-    console.log(leftIndexes);
-    console.log(rightIndexes);
 
     let startGate = [];
     let endGate = [];
@@ -313,6 +274,9 @@ function setGates(board) {
         randomGate = Math.floor(Math.random() * indexes.length);
         correctRandomGate = indexes[randomGate];
 
+        // console.log(randomGate);
+        // console.log(correctRandomGate);
+
         return correctRandomGate;
     }
 
@@ -334,9 +298,6 @@ function setGates(board) {
             }
         }
     });
-
-    console.log(`start: ${startGateDir}\nend: ${endGateDir}`);
-    console.log(`start: ${startGate}\nend: ${endGate}`);
 
     return board;
 }
