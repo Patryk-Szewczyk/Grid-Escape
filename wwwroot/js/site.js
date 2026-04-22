@@ -348,7 +348,6 @@ board = setWalls(board);
 board = setJoints(board);
 board = setGates(board);
 console.log(board);
-
 //board = setExitPath(board, gates);
 
 
