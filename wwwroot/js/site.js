@@ -233,7 +233,6 @@ function setGates(board) {
                 newArray.push(array[i]);
             }
         }
-
         return newArray;
     }
 
@@ -270,13 +269,8 @@ function setGates(board) {
     }
     function getCorrectRandomGate(indexes) {
         let randomGate = 0;
-
         randomGate = Math.floor(Math.random() * indexes.length);
         correctRandomGate = indexes[randomGate];
-
-        // console.log(randomGate);
-        // console.log(correctRandomGate);
-
         return correctRandomGate;
     }
 
@@ -360,4 +354,166 @@ console.log(board);
 
 
 
+const drawBtn = document.querySelector('.draw-btn');
 
+drawBtn.addEventListener("click", () => {
+    if (!adapter || !device || !context) {
+        return;
+    }
+    drawTriangle();
+});
+
+
+
+const canvas = document.querySelector("#gpu-canvas");
+let adapter, device, context;
+
+async function initWebGPU() {
+    // Pobranie adaptera GPU
+    adapter = await navigator.gpu.requestAdapter();
+
+    // Pobranie logicznego urządzenia GPU
+    device = await adapter.requestDevice();
+
+    // Pobranie kontekstu WebGPU z canvasa
+    context = canvas.getContext("webgpu");
+
+    function draw() {
+        const commandEncoder = device.createCommandEncoder();
+        const textureView = context.getCurrentTexture().createView();
+        const renderPass = commandEncoder.beginRenderPass({
+            colorAttachments: [
+                {
+                    view: textureView,
+                    clearValue: {
+                        r: 0.08,
+                        g: 0.12,
+                        b: 0.18,
+                        a: 1.0,
+                    },
+                    loadOp: "clear",
+                    storeOp: "store",
+                },
+            ],
+        });
+
+        // Nic nie rysujemy geometrią.
+        // Sam render pass czyści canvas kolorem.
+        renderPass.end();
+
+        const commandBuffer = commandEncoder.finish();
+        device.queue.submit([commandBuffer]);
+    }
+
+    // Obsługa utraty urządzenia
+    device.lost.then((info) => {
+        console.warn("GPUDevice lost:", info);
+        setStatus("Utracono GPUDevice. Odśwież stronę.", true);
+    });
+
+    resizeCanvas();
+    draw();
+
+    window.addEventListener("resize", () => {
+        resizeCanvas();
+        draw();
+    });
+}
+function resizeCanvas() {
+    const width = Math.floor(canvas.clientWidth);
+    const height = Math.floor(canvas.clientHeight);
+    canvas.width = width;
+    canvas.height = height;
+
+    context.configure({
+        device,
+        format: navigator.gpu.getPreferredCanvasFormat(), // Format render targetu zalecany przez przeglądarkę/system
+        alphaMode: "opaque",
+    });
+}
+initWebGPU();
+
+async function drawTriangle() {
+    let trianglePipeline;
+
+    const shaderModule = device.createShaderModule({
+        code: /* wgsl */ `
+            struct VertexOutput {
+                @builtin(position) position : vec4<f32>,
+                @location(0) color : vec3<f32>,
+            };
+
+            @vertex
+            fn vs_main(@builtin(vertex_index) vertexIndex : u32) -> VertexOutput {
+                var positions = array<vec2<f32>, 3>(
+                    vec2<f32>( 0.0,  0.6),
+                    vec2<f32>(-0.6, -0.6),
+                    vec2<f32>( 0.6, -0.6)
+                );
+
+                var colors = array<vec3<f32>, 3>(
+                    vec3<f32>(1.0, 0.0, 0.0),
+                    vec3<f32>(0.0, 1.0, 0.0),
+                    vec3<f32>(0.0, 0.0, 1.0)
+                );
+
+                var output : VertexOutput;
+                output.position = vec4<f32>(positions[vertexIndex], 0.0, 1.0);
+                output.color = colors[vertexIndex];
+                return output;
+            }
+
+            @fragment
+            fn fs_main(input : VertexOutput) -> @location(0) vec4<f32> {
+                return vec4<f32>(input.color, 1.0);
+            }
+        `,
+    });
+
+    trianglePipeline = device.createRenderPipeline({
+        layout: "auto",
+        vertex: {
+            module: shaderModule,
+            entryPoint: "vs_main",
+        },
+        fragment: {
+            module: shaderModule,
+            entryPoint: "fs_main",
+            targets: [
+                {
+                    format: navigator.gpu.getPreferredCanvasFormat(),
+                },
+            ],
+        },
+        primitive: {
+            topology: "triangle-list",
+        },
+    });
+
+    const commandEncoder = device.createCommandEncoder();
+
+    const textureView = context.getCurrentTexture().createView();
+
+    const renderPass = commandEncoder.beginRenderPass({
+        colorAttachments: [
+            {
+                view: textureView,
+                clearValue: {
+                    r: 0.08,
+                    g: 0.12,
+                    b: 0.18,
+                    a: 1.0,
+                },
+                loadOp: "clear",
+                storeOp: "store",
+            },
+        ],
+    });
+
+    renderPass.setPipeline(trianglePipeline);
+    renderPass.draw(3, 1, 0, 0);
+    renderPass.end();
+
+    const commandBuffer = commandEncoder.finish();
+    device.queue.submit([commandBuffer]);
+}
