@@ -50,8 +50,7 @@ async function drTriangle() {
         fragment: {
             module: shaderModule,
             entryPoint: "fs_main",
-            targets: [
-                {
+            targets: [{
                     format: navigator.gpu.getPreferredCanvasFormat(),
                 },
             ],
@@ -66,8 +65,7 @@ async function drTriangle() {
     const textureView = WebGPU.context.getCurrentTexture().createView();
 
     const renderPass = commandEncoder.beginRenderPass({
-        colorAttachments: [
-            {
+        colorAttachments: [{
                 view: textureView,
                 clearValue: {
                     r: 0.08,

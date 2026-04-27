@@ -346,21 +346,27 @@ console.log(board);
 
 
 
-
-
-
-
-
-
-
-
 import { Triangle } from './WebGPU/triangle.js';
-
-const BUTTON_drawTriangle = document.querySelector('.draw-btn');
-
+const BUTTON_drawTriangle = document.querySelector('.btn-triangle');
 BUTTON_drawTriangle.addEventListener("click", () => {
-    if (!WebGPU.device || !WebGPU.context) {
-        return;
-    }
+    WebGPU.isWebGPU();
     Triangle.drawTriangle();
 });
+
+
+
+const BUTTON_drawBoard = document.querySelector('.btn-initBoard');
+
+
+
+
+
+
+
+
+
+
+
+
+
+

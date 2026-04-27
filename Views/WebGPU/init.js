@@ -1,8 +1,12 @@
 export class WebGPU {
     static device;
     static context;
+    static isWebGPU() {
+        if (!WebGPU.device || !WebGPU.context) {
+            return;
+        }
+    }
     initWebGPU() { initializeWebGPU(); };
-    
 }
 
 async function initializeWebGPU() {
@@ -10,20 +14,19 @@ async function initializeWebGPU() {
 
     WebGPU.device = await adapter.requestDevice();
 
-    const canvas = document.querySelector("#gpu-canvas");
+    const canvas = document.querySelector(".canvas");
     WebGPU.context = canvas.getContext("webgpu");
 
     function draw() {
         const commandEncoder = WebGPU.device.createCommandEncoder();
         const textureView = WebGPU.context.getCurrentTexture().createView();
         const renderPass = commandEncoder.beginRenderPass({
-            colorAttachments: [
-                {
+            colorAttachments: [ {
                     view: textureView,
                     clearValue: {
-                        r: 0.08,
-                        g: 0.12,
-                        b: 0.18,
+                        r: 0.20,
+                        g: 0.20,
+                        b: 0.20,
                         a: 1.0,
                     },
                     loadOp: "clear",

@@ -1,13 +1,10 @@
-using Grid_Escape.Controllers.StaticFiles;
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-if (!app.Environment.IsDevelopment())
-{
+if (!app.Environment.IsDevelopment()) {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
@@ -15,14 +12,13 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-StaticFiles.SetStaticFiles(app, builder);
-
 app.UseRouting();
 
 app.UseAuthorization();
 
  app.MapControllerRoute(
      name: "default",
-     pattern: "{controller=Home}/{action=Index}/{id?}");
+     pattern: "{controller=Home}/{action=Index}/{id?}"
+);
 
 app.Run();
