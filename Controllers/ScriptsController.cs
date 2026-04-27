@@ -11,19 +11,19 @@ namespace Grid_Escape.Controllers {
         }
         [HttpGet("home-index")]
         public IActionResult HomeIndex() {
-            return ReturnPhysicalFile("Views", "Home", "index.js");
+            return ReturnPhysicalFile("Home", "index.js");
         }
         [HttpGet("game")]
-        public IActionResult Main() {
-            return ReturnPhysicalFile("Views", "Pages", "Game", "game.js");
+        public IActionResult Game() {
+            return ReturnPhysicalFile("Pages", "Game", "game.js");
         }
         [HttpGet("WebGPU/init.js")]
         public IActionResult WebGpuInit() {
-            return ReturnPhysicalFile("Views", "WebGPU", "init.js");
+            return ReturnPhysicalFile("WebGPU", "init.js");
         }
         [HttpGet("WebGPU/triangle.js")]
         public IActionResult WebGpuTriangle() {
-            return ReturnPhysicalFile("Views", "WebGPU", "triangle.js");
+            return ReturnPhysicalFile("WebGPU", "triangle.js");
         }
         private IActionResult ReturnPhysicalFile(params string[] pathParts) {  // TODO: Zostaw to dla dokumentacji
             //string[] fullPathParts = new string[pathParts.Length + 1];
@@ -50,7 +50,7 @@ namespace Grid_Escape.Controllers {
                 //Console.WriteLine("ERROR 2");
                 return NotFound();
             }
-            if (!Path.GetExtension(fullPath).Equals(".js",StringComparison.OrdinalIgnoreCase)) {
+            if (!Path.GetExtension(fullPath).Equals(".js",StringComparison.Ordinal)) {
                 //Console.WriteLine("ERROR 3");
                 return StatusCode(StatusCodes.Status403Forbidden,"Forbidden");
             }
