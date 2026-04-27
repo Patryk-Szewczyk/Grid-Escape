@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 
 namespace Grid_Escape.Controllers {
     [Route("scripts")]
@@ -23,14 +25,41 @@ namespace Grid_Escape.Controllers {
         public IActionResult WebGpuTriangle() {
             return ReturnPhysicalFile("Views", "WebGPU", "triangle.js");
         }
-        private IActionResult ReturnPhysicalFile(params string[] pathParts) {
-            string[] fullPathParts = new string[pathParts.Length + 1];
-            fullPathParts[0] = environment.ContentRootPath;
-            for (int i = 0; i < pathParts.Length; i++) {
-                fullPathParts[i + 1] = pathParts[i];
+        private IActionResult ReturnPhysicalFile(params string[] pathParts) {  // TODO: Zostaw to dla dokumentacji
+            //string[] fullPathParts = new string[pathParts.Length + 1];
+            //fullPathParts[0] = environment.ContentRootPath;
+            //for (int i = 0; i < pathParts.Length; i++) {
+            //    fullPathParts[i + 1] = pathParts[i];
+            //}
+            //string path = Path.Combine(fullPathParts);
+            //return PhysicalFile(path,"text/javascript");
+
+            string viewsRoot = Path.GetFullPath(
+                Path.Combine(environment.ContentRootPath,"Views")
+            );
+            string requestedPath = Path.Combine(pathParts);
+            string fullPath = Path.GetFullPath(
+                Path.Combine(viewsRoot,requestedPath)
+            );
+            string safeViewsRoot = Path.TrimEndingDirectorySeparator(viewsRoot) + Path.DirectorySeparatorChar;
+            if (!fullPath.StartsWith(safeViewsRoot,StringComparison.OrdinalIgnoreCase)) {
+                //Console.WriteLine("ERROR 1");
+                return StatusCode(StatusCodes.Status403Forbidden,"Forbidden");
             }
-            string path = Path.Combine(fullPathParts);
-            return PhysicalFile(path, "text/javascript");
+            if (!System.IO.File.Exists(fullPath)) {
+                //Console.WriteLine("ERROR 2");
+                return NotFound();
+            }
+            if (!Path.GetExtension(fullPath).Equals(".js",StringComparison.OrdinalIgnoreCase)) {
+                //Console.WriteLine("ERROR 3");
+                return StatusCode(StatusCodes.Status403Forbidden,"Forbidden");
+            }
+            return PhysicalFile(fullPath,"text/javascript");
         }
+        [HttpGet("test-leak")]
+        public IActionResult TestWyciek() {
+            return ReturnPhysicalFile(".", "appsettings.json");
+        }
+        //http://localhost:5109/scripts/test-leak
     }
 }
