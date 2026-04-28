@@ -1,10 +1,5 @@
 'use-strict'
 
-import { WebGPU } from "./WebGPU/init.js";
-
-const webGPU = new WebGPU();
-webGPU.initWebGPU();
-
 
 
 class Config {
@@ -346,7 +341,19 @@ console.log(board);
 
 
 
-import { Triangle } from './WebGPU/triangle.js';
+
+
+
+
+import { WebGPU } from '/script/webgpu/init.js';
+
+const webGPU = new WebGPU();
+webGPU.initWebGPU();
+
+
+
+
+import { Triangle } from '/script/webgpu/triangle.js';
 const BUTTON_drawTriangle = document.querySelector('.btn-triangle');
 BUTTON_drawTriangle.addEventListener("click", () => {
     WebGPU.isWebGPU();
@@ -355,7 +362,7 @@ BUTTON_drawTriangle.addEventListener("click", () => {
 
 
 
-const BUTTON_drawBoard = document.querySelector('.btn-initBoard');
+//const BUTTON_drawBoard = document.querySelector('.btn-initBoard');
 
 
 

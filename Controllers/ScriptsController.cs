@@ -3,28 +3,35 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 
 namespace Grid_Escape.Controllers {
-    [Route("scripts")]
+    [Route("script")]
     public class ScriptsController : Controller {
         private readonly IWebHostEnvironment environment;
         public ScriptsController(IWebHostEnvironment _environment) {
             environment = _environment;
         }
-        [HttpGet("home-index")]
+        [HttpGet("home-index.js")]
         public IActionResult HomeIndex() {
             return ReturnPhysicalFile("Home", "index.js");
         }
-        [HttpGet("game")]
+
+        [HttpGet("page/game.js")]
         public IActionResult Game() {
             return ReturnPhysicalFile("Pages", "Game", "game.js");
         }
-        [HttpGet("WebGPU/init.js")]
-        public IActionResult WebGpuInit() {
+        [HttpGet("page/game/prepare-board.js")]
+        public IActionResult WebGPU_PrepareBoard() {
+            return ReturnPhysicalFile("WebGPU","prepare-board.js");
+        }
+
+        [HttpGet("webgpu/init.js")]
+        public IActionResult WebGPU_Init() {
             return ReturnPhysicalFile("WebGPU", "init.js");
         }
-        [HttpGet("WebGPU/triangle.js")]
-        public IActionResult WebGpuTriangle() {
+        [HttpGet("webgpu/triangle.js")]
+        public IActionResult WebGPU_Triangle() {
             return ReturnPhysicalFile("WebGPU", "triangle.js");
         }
+
         private IActionResult ReturnPhysicalFile(params string[] pathParts) {  // TODO: Zostaw to dla dokumentacji
             //string[] fullPathParts = new string[pathParts.Length + 1];
             //fullPathParts[0] = environment.ContentRootPath;
@@ -56,7 +63,7 @@ namespace Grid_Escape.Controllers {
             }
             return PhysicalFile(fullPath,"text/javascript");
         }
-        [HttpGet("test-leak")]
+        [HttpGet("test-leak.js")]
         public IActionResult TestWyciek() {
             return ReturnPhysicalFile(".", "appsettings.json");
         }
