@@ -1,0 +1,16 @@
+export class ConfigBoard {
+    static board = {
+        size_X: 7, // MIN: 7
+        size_Y: 7, // MIN: 7
+        sideInviolacy: 50 // % // MIN: 50
+    };
+}
+
+export const BoardLegend = Object.freeze({
+    Empty: 0,
+    Start: 1,
+    End: 2,
+    Joint: 7,
+    Wall: 8,
+    Boundary: 9
+});

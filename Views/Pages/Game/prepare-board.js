@@ -1,1 +1,279 @@
-﻿
+﻿import { ConfigBoard, BoardLegend } from './config-board.js';
+
+export class PrepareBoard {
+    static setBoard() {
+        return _setBoard();
+    }
+    static setBoundaries(board) {
+        return _setBoundaries(board);
+    }
+    static setWalls(board) {
+        return _setWalls(board);
+    }
+    static setJoints(board) {
+        return _setJoints(board);
+    }
+    static setGates(board) {
+        return _setGates(board);
+    }
+}
+
+function _setBoard() {
+    // Waidacja na poprawne wymiary planszy:
+    if (ConfigBoard.board.size_X < 7) ConfigBoard.board.size_X = 7;
+    if (ConfigBoard.board.size_Y < 7) ConfigBoard.board.size_Y = 7;
+    if (((ConfigBoard.board.size_X - 7) / 4) % 2 != 0) {
+        while (((ConfigBoard.board.size_X - 7) / 4) % 2 != 0) {
+            ConfigBoard.board.size_X++;
+        }
+    }
+    if (((ConfigBoard.board.size_Y - 7) / 4) % 2 != 0) {
+        while (((ConfigBoard.board.size_Y - 7) / 4) % 2 != 0) {
+            ConfigBoard.board.size_Y++;
+        }
+    }
+
+    const board = Array.from({ length: ConfigBoard.board.size_Y }, () => new Uint8Array(ConfigBoard.board.size_X));
+
+    return board;
+}
+
+function _setBoundaries(board) {
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+    for (let i = 0; i < size_Y; i++) {
+        if (i == 0) {
+            for (let j = 0; j < size_X; j++) {
+                board[i][j] = BoardLegend.Boundary;
+            }
+        }
+        if (i == size_Y - 1) {
+            for (let j = 0; j < size_X; j++) {
+                board[i][j] = BoardLegend.Boundary;
+            }
+        }
+        for (let j = 0; j < size_X; j++) {
+            if (j == 0) {
+                board[i][j] = BoardLegend.Boundary;
+            }
+            if (j == size_X - 1) {
+                board[i][j] = BoardLegend.Boundary;
+            }
+        }
+    }
+    return board;
+}
+
+function _setWalls(board) {
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+
+    for (let i = 2; i < size_Y - 2; i = i + 2) {
+        for (let j = 2; j < size_X - 2; j = j + 2) {
+            board[i][j] = BoardLegend.Wall;
+        }
+    }
+
+    return board;
+}
+
+function _setJoints(board) {
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+
+    for (let i = 1; i < size_Y - 1; i++) {
+        if (i % 2 != 0) {
+            for (let j = 2; j < size_X - 2; j = j + 2) {
+                board[i][j] = BoardLegend.Joint;
+            }
+        } else {
+            for (let j = 1; j < size_X - 1; j = j + 2) {
+                board[i][j] = BoardLegend.Joint;
+            }
+        }
+    }
+
+    return board;
+}
+
+const GateSides = Object.freeze({
+    Left: 0,
+    Top: 1,
+    Right: 2,
+    Bottom: 3
+});
+function _setGates(board) {
+    if (ConfigBoard.board.sideInviolacy < 50) ConfigBoard.board.sideInviolacy = 50;
+
+    let sides = [0, 1, 2, 3];
+    const startGateDir = sides[Math.floor(Math.random() * sides.length)];
+    sides.splice(startGateDir, 1);
+    const endGateDir = sides[Math.floor(Math.random() * sides.length)];
+
+    let topIndexes = [];
+    let bottomIndexes = [];
+    let leftIndexes = [];
+    let rightIndexes = [];
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+    for (let i = 0; i < size_Y; i++) {
+        if (i == 0) {
+            for (let j = 0; j < size_X; j++) {
+                topIndexes.push([i, j]);
+            }
+        }
+        if (i == size_Y - 1) {
+            for (let j = 0; j < size_X; j++) {
+                bottomIndexes.push([i, j]);
+            }
+        }
+        for (let j = 0; j < size_X; j++) {
+            if (j == 0) {
+                leftIndexes.push([i, j]);
+            }
+            if (j == size_X - 1) {
+                rightIndexes.push([i, j]);
+            }
+        }
+    }
+
+    topIndexes = reduceArray_Odd(topIndexes);
+    bottomIndexes = reduceArray_Odd(bottomIndexes);
+    leftIndexes = reduceArray_Odd(leftIndexes);
+    rightIndexes = reduceArray_Odd(rightIndexes);
+    function reduceArray_Odd(array) {
+        const newArray = [];
+        for (let i = 1; i < array.length; i += 2) {
+            newArray.push(array[i]);
+        }
+        return newArray;
+    }
+
+    const sideRemainder_X = Math.floor(topIndexes.length * (ConfigBoard.board.sideInviolacy / 100));
+    const sideRemainder_Y = Math.floor(leftIndexes.length * (ConfigBoard.board.sideInviolacy / 100));
+    const gatesDir = [startGateDir, endGateDir].join(',');
+    switch (gatesDir) {
+        case '0,1':
+        case '1,0':
+            for (let i = 0; i < gatesDir.length; i += 2) {
+                switch (gatesDir[i]) {
+                    case '0':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, true);
+                        break;
+                    case '1':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, true);
+                        break;
+                }
+            }
+            break;
+        case '0,3':
+        case '3,0':
+            for (let i = 0; i < gatesDir.length; i += 2) {
+                switch (gatesDir[i]) {
+                    case '0':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
+                        break;
+                    case '3':
+                        bottomIndexes = reduceArray_Remainder(sideRemainder_X, bottomIndexes, true);
+                        break;
+                }
+            }
+            break;
+        case '2,1':
+        case '1,2':
+            for (let i = 0; i < gatesDir.length; i += 2) {
+                switch (gatesDir[i]) {
+                    case '2':
+                        rightIndexes = reduceArray_Remainder(sideRemainder_Y, rightIndexes, true);
+                        break;
+                    case '1':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
+                        break;
+                }
+            }
+            break;
+        case '2,3':
+        case '3,2':
+            for (let i = 0; i < gatesDir.length; i += 2) {
+                switch (gatesDir[i]) {
+                    case '2':
+                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
+                        break;
+                    case '3':
+                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
+                        break;
+                }
+            }
+            break;
+    }
+    function reduceArray_Remainder(reduceValue, array, isStart) {
+        let newArray = [];
+        if (isStart) {
+            for (let i = reduceValue; i < array.length; i++) {
+                newArray.push(array[i]);
+            }
+        } else {
+            for (let i = 0; i < array.length - reduceValue; i++) {
+                newArray.push(array[i]);
+            }
+        }
+        return newArray;
+    }
+
+    let startGate = [];
+    let endGate = [];
+    let randomGate = 0;
+    switch (startGateDir) {
+        case GateSides.Top:
+            startGate = getCorrectRandomGate(topIndexes);
+            break;
+        case GateSides.Bottom:
+            startGate = getCorrectRandomGate(bottomIndexes);
+            break;
+        case GateSides.Left:
+            startGate = getCorrectRandomGate(leftIndexes);
+            break;
+        case GateSides.Right:
+            startGate = getCorrectRandomGate(rightIndexes);
+            break;
+    }
+    switch (endGateDir) {
+        case GateSides.Top:
+            endGate = getCorrectRandomGate(topIndexes);
+            break;
+        case GateSides.Bottom:
+            endGate = getCorrectRandomGate(bottomIndexes);
+            break;
+        case GateSides.Left:
+            endGate = getCorrectRandomGate(leftIndexes);
+            break;
+        case GateSides.Right:
+            endGate = getCorrectRandomGate(rightIndexes);
+            break;
+    }
+    function getCorrectRandomGate(indexes) {
+        let randomGate = Math.floor(Math.random() * indexes.length);
+        return indexes[randomGate];
+    }
+
+    let isStartGate = false;
+    [startGate, endGate].forEach(gate => {
+        for (let i = 0; i < size_Y; i++) {
+            if (i == gate[0]) {
+                for (let j = 0; j < size_X; j++) {
+                    if (isStartGate && j == gate[1]) {
+                        board[i][j] = BoardLegend.End;
+                        break;
+                    }
+                    if (!isStartGate && j == gate[1]) {
+                        board[i][j] = BoardLegend.Start;
+                        isStartGate = true;
+                        return
+                    }
+                }
+            }
+        }
+    });
+
+    return board;
+}

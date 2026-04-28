@@ -18,9 +18,13 @@ namespace Grid_Escape.Controllers {
         public IActionResult Game() {
             return ReturnPhysicalFile("Pages", "Game", "game.js");
         }
-        [HttpGet("page/game/prepare-board.js")]
+        [HttpGet("page/config-board.js")]
+        public IActionResult WebGPU_ConfigBoard() {
+            return ReturnPhysicalFile("Pages", "Game", "config-board.js");
+        }
+        [HttpGet("page/prepare-board.js")]
         public IActionResult WebGPU_PrepareBoard() {
-            return ReturnPhysicalFile("WebGPU","prepare-board.js");
+            return ReturnPhysicalFile("Pages", "Game", "prepare-board.js");
         }
 
         [HttpGet("webgpu/init.js")]
