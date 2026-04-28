@@ -1,10 +1,12 @@
 ﻿import { WebGPU } from "./init.js";
 
 export class Triangle {
-    static drawTriangle() { drTriangle(); };
+    static drawTriangle() {
+        _draTriangle();
+    };
 }
 
-async function drTriangle() {
+function _draTriangle() {
     let trianglePipeline;
 
     const shaderModule = WebGPU.device.createShaderModule({

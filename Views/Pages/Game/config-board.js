@@ -1,7 +1,7 @@
 export class ConfigBoard {
     static board = {
-        size_X: 7, // MIN: 7
-        size_Y: 7, // MIN: 7
+        size_X: 11, // MIN: 7
+        size_Y: 11, // MIN: 7
         sideInviolacy: 50 // % // MIN: 50
     };
 }

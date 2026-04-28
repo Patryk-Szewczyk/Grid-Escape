@@ -22,15 +22,12 @@ function _setBoard() {
     // Waidacja na poprawne wymiary planszy:
     if (ConfigBoard.board.size_X < 7) ConfigBoard.board.size_X = 7;
     if (ConfigBoard.board.size_Y < 7) ConfigBoard.board.size_Y = 7;
-    if (((ConfigBoard.board.size_X - 7) / 4) % 2 != 0) {
-        while (((ConfigBoard.board.size_X - 7) / 4) % 2 != 0) {
-            ConfigBoard.board.size_X++;
-        }
+    while ((ConfigBoard.board.size_X - 7) % 4 !== 0) {
+        ConfigBoard.board.size_X++;
     }
-    if (((ConfigBoard.board.size_Y - 7) / 4) % 2 != 0) {
-        while (((ConfigBoard.board.size_Y - 7) / 4) % 2 != 0) {
-            ConfigBoard.board.size_Y++;
-        }
+
+    while ((ConfigBoard.board.size_Y - 7) % 4 !== 0) {
+        ConfigBoard.board.size_Y++;
     }
 
     const board = Array.from({ length: ConfigBoard.board.size_Y }, () => new Uint8Array(ConfigBoard.board.size_X));
@@ -109,6 +106,9 @@ function _setGates(board) {
     const startGateDir = sides[Math.floor(Math.random() * sides.length)];
     sides.splice(startGateDir, 1);
     const endGateDir = sides[Math.floor(Math.random() * sides.length)];
+
+    // const startGateDir = 1;
+    // const endGateDir = 0;
 
     let topIndexes = [];
     let bottomIndexes = [];
@@ -197,10 +197,10 @@ function _setGates(board) {
             for (let i = 0; i < gatesDir.length; i += 2) {
                 switch (gatesDir[i]) {
                     case '2':
-                        leftIndexes = reduceArray_Remainder(sideRemainder_Y, leftIndexes, false);
+                        rightIndexes = reduceArray_Remainder(sideRemainder_Y, rightIndexes, false);
                         break;
                     case '3':
-                        topIndexes = reduceArray_Remainder(sideRemainder_X, topIndexes, false);
+                        bottomIndexes = reduceArray_Remainder(sideRemainder_X, bottomIndexes, false);
                         break;
                 }
             }

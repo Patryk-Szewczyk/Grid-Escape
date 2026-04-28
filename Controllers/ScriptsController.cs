@@ -35,6 +35,10 @@ namespace Grid_Escape.Controllers {
         public IActionResult WebGPU_Triangle() {
             return ReturnPhysicalFile("WebGPU", "triangle.js");
         }
+        [HttpGet("webgpu/board-init.js")]
+        public IActionResult WebGPU_BoardInit() {
+            return ReturnPhysicalFile("WebGPU","board-init.js");
+        }
 
         private IActionResult ReturnPhysicalFile(params string[] pathParts) {  // TODO: Zostaw to dla dokumentacji
             //string[] fullPathParts = new string[pathParts.Length + 1];

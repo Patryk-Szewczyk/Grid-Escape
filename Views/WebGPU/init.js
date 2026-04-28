@@ -6,14 +6,14 @@ export class WebGPU {
             return;
         }
     }
-    initWebGPU() { initializeWebGPU(); };
+    initWebGPU() {
+        _initWebGPU();
+    };
 }
 
-async function initializeWebGPU() {
+async function _initWebGPU() {
     const adapter = await navigator.gpu.requestAdapter();
-
     WebGPU.device = await adapter.requestDevice();
-
     const canvas = document.querySelector(".canvas");
     WebGPU.context = canvas.getContext("webgpu");
 
@@ -34,9 +34,7 @@ async function initializeWebGPU() {
                 },
             ],
         });
-
         renderPass.end();
-
         const commandBuffer = commandEncoder.finish();
         WebGPU.device.queue.submit([commandBuffer]);
     }
@@ -55,7 +53,7 @@ function resizeCanvas(canvas) {
     const height = Math.floor(canvas.clientHeight);
     canvas.width = width;
     canvas.height = height;
-
+    
     WebGPU.context.configure({
         device: WebGPU.device,
         format: navigator.gpu.getPreferredCanvasFormat(),
