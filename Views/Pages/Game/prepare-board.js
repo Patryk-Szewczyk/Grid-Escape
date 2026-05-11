@@ -16,17 +16,20 @@ export class PrepareBoard {
     static setGates(board) {
         return _setGates(board);
     }
+    static setPath(board, targets) {
+        return _setPath(board, targets);
+    }
 }
 
 function _setBoard() {
     // Waidacja na poprawne wymiary planszy:
     if (ConfigBoard.board.size_X < 7) ConfigBoard.board.size_X = 7;
     if (ConfigBoard.board.size_Y < 7) ConfigBoard.board.size_Y = 7;
-    while ((ConfigBoard.board.size_X - 7) % 4 !== 0) {
+    while ((ConfigBoard.board.size_X - 7) % 2 !== 0) {
         ConfigBoard.board.size_X++;
     }
 
-    while ((ConfigBoard.board.size_Y - 7) % 4 !== 0) {
+    while ((ConfigBoard.board.size_Y - 7) % 2 !== 0) {
         ConfigBoard.board.size_Y++;
     }
 
@@ -102,7 +105,12 @@ const GateSides = Object.freeze({
 function _setGates(board) {
     if (ConfigBoard.board.sideInviolacy < 50) ConfigBoard.board.sideInviolacy = 50;
 
-    let sides = [0, 1, 2, 3];
+    let sides = [
+        GateSides.Left,
+        GateSides.Top,
+        GateSides.Right,
+        GateSides.Bottom
+    ];
     const startGateDir = sides[Math.floor(Math.random() * sides.length)];
     sides.splice(startGateDir, 1);
     const endGateDir = sides[Math.floor(Math.random() * sides.length)];
@@ -257,16 +265,19 @@ function _setGates(board) {
     }
 
     let isStartGate = false;
+    let gatesBeginPathPoints = [];
     [startGate, endGate].forEach(gate => {
         for (let i = 0; i < size_Y; i++) {
             if (i == gate[0]) {
                 for (let j = 0; j < size_X; j++) {
                     if (isStartGate && j == gate[1]) {
                         board[i][j] = BoardLegend.End;
+                        gatesBeginPathPoints.push(determineGateBeginPathPoint(i, j, endGateDir));
                         break;
                     }
                     if (!isStartGate && j == gate[1]) {
                         board[i][j] = BoardLegend.Start;
+                        gatesBeginPathPoints.push(determineGateBeginPathPoint(i, j, startGateDir));
                         isStartGate = true;
                         return
                     }
@@ -274,6 +285,61 @@ function _setGates(board) {
             }
         }
     });
+    function determineGateBeginPathPoint(y, x, side) {
+        // console.log(`x: ${x}, y: ${y}, side: ${side}`);
+        switch (side) {
+            case GateSides.Left: x++;  break;
+            case GateSides.Top: y++;  break;
+            case GateSides.Right: x--;  break;
+            case GateSides.Bottom: y--; break;
+        }
+        // console.log(`x: ${x}, y: ${y}`);
+        return [x, y];
+    }
 
+    return [board, gatesBeginPathPoints];
+}
+
+function _setPath(board = [], gatesBeginPathPoints = []) {
+    console.log(gatesBeginPathPoints);
+    console.log(board);
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+    let isCollide = false;
+    const pathMarkerStart_BEGIN = gatesBeginPathPoints[0];
+    const pathMarkerEnd_BEGIN = gatesBeginPathPoints[1];
+    let pathMarkerStart = gatesBeginPathPoints[0];
+    let pathMarkerEnd = gatesBeginPathPoints[1];
+    let pathDirection = undefined;
+
+    while (!isCollide) {
+        setPathSign(pathMarkerStart);
+        setPathSign(pathMarkerEnd);
+        if (ConfigBoard.path.generatingFromPaths == 1) {
+
+        } else {
+
+        }
+        isCollide = true;
+    }
+
+    function setPathSign(pathMarkerStart) {
+        const x = pathMarkerStart[0];
+        const y = pathMarkerStart[1]
+        for (let i = 0; i < size_Y; i++) {
+            if (i == y) {
+                for (let j = 0; j < size_X; j++) {
+                    if (j == x) {
+                        board[i][j] = BoardLegend.Path;
+                    }
+                }
+            }
+        }
+    }
+
+    return board;
+}
+
+function _setOffshoots(board = []) {
     return board;
 }

@@ -18,13 +18,14 @@ html {
 }
 
 body {
-  margin-bottom: 60px;
+  margin: 60px;
 }
 
 .canvas {
     width: 500px;
     height: 500px;
-    border: 1px solid #444;
-    display: block;
+    /* border: 1px solid #444; */
+    display: flex;
+    margin: 20px 0;
 }
 

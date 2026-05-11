@@ -4,16 +4,6 @@ import { PrepareBoard } from './prepare-board.js';
 
 
 
-// let board = PrepareBoard.setBoard();
-// board = PrepareBoard.setBoundaries(board);
-// board = PrepareBoard.setWalls(board);
-// board = PrepareBoard.setJoints(board);
-// board = PrepareBoard.setGates(board);
-// console.log(board);
-// //board = setExitPath(board, gates);
-
-
-
 import { WebGPU } from '/script/webgpu/init.js';
 const webGPU = new WebGPU();
 webGPU.initWebGPU();
@@ -32,16 +22,12 @@ BUTTON_drawBoard.addEventListener("click", () => {
     board = PrepareBoard.setBoundaries(board);
     board = PrepareBoard.setWalls(board);
     board = PrepareBoard.setJoints(board);
-    board = PrepareBoard.setGates(board);
-    console.log(board);
+    let data = PrepareBoard.setGates(board);
+    board = data[0];
+    board = PrepareBoard.setPath(board, data[1]);
+    // console.log(board);
     WebGPU.isWebGPU();
     BoardInit.drawBoardInit(board);
 });
-
-
-
-
-
-
 
 

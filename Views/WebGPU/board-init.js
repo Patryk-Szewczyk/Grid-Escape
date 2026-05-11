@@ -72,17 +72,23 @@ function _drawBoardInit(_board) {
 
     const shaderModuleTiles = WebGPU.device.createShaderModule({
         code: /* wgsl */ `
-            const BOARD_SIZE_X: u32 = ${ConfigBoard.board.size_X}u;
-            const BOARD_SIZE_Y: u32 = ${ConfigBoard.board.size_Y}u;
 
-            const TILE_EMPTY: u32 = ${BoardLegend.Empty}u;
-            const TILE_START: u32 = ${BoardLegend.Start}u;
-            const TILE_END: u32 = ${BoardLegend.End}u;
-            const TILE_JOINT: u32 = ${BoardLegend.Joint}u;
-            const TILE_WALL: u32 = ${BoardLegend.Wall}u;
-            const TILE_BOUNDARY: u32 = ${BoardLegend.Boundary}u;
+            const BOARD_SIZE: vec2<f32> = vec2<f32>(
+                ${ConfigBoard.board.size_X}.0,
+                ${ConfigBoard.board.size_Y}.0
+            );
 
-            const SHAPE_rectangle: u32 = ${CONFIG_DrawBoardInit.SHAPE_rectangle}u;
+            const BOARD_SIZE_X = ${ConfigBoard.board.size_X};
+            const BOARD_SIZE_Y = ${ConfigBoard.board.size_Y};
+            
+            const TILE_EMPTY = ${BoardLegend.Empty};
+            const TILE_START = ${BoardLegend.Start};
+            const TILE_END = ${BoardLegend.End};
+            const TILE_PATH = ${BoardLegend.Path};
+            const TILE_JOINT = ${BoardLegend.Joint};
+            const TILE_WALL = ${BoardLegend.Wall};
+            const TILE_BOUNDARY = ${BoardLegend.Boundary};
+            const SHAPE_rectangle = ${CONFIG_DrawBoardInit.SHAPE_rectangle};
 
             struct Board {
                 cells: array<array<u32, BOARD_SIZE_X>, BOARD_SIZE_Y>,
@@ -100,32 +106,29 @@ function _drawBoardInit(_board) {
                 if (tile == TILE_EMPTY) {
                     return vec3<f32>(0.9, 0.9, 0.9);
                 }
-
                 if (tile == TILE_START) {
                     return vec3<f32>(0.0, 0.4, 1.0);
                 }
-
                 if (tile == TILE_END) {
                     return vec3<f32>(1.0, 0.25, 0.25);
                 }
-
+                if (tile == TILE_PATH) {
+                    return vec3<f32>(0.25, 1.0, 0.25);
+                }
                 if (tile == TILE_JOINT) {
                     return vec3<f32>(0.75, 0.4, 1);
                 }
-
                 if (tile == TILE_WALL) {
                     return vec3<f32>(0.35, 0.35, 0.35);
                 }
-
                 if (tile == TILE_BOUNDARY) {
                     return vec3<f32>(0.02, 0.02, 0.02);
                 }
-
                 return vec3<f32>(1.0, 0.0, 1.0);
             }
 
             fn getTilePosition(vertexIndex: u32, instanceIndex: u32) -> vec2<f32> {
-                const localPositions = array<vec2<f32>, 6>(
+                const localPositions = array<vec2<f32>, SHAPE_rectangle>(
                     vec2<f32>(0.0, 0.0),
                     vec2<f32>(0.0, 1.0),
                     vec2<f32>(1.0, 1.0),
@@ -144,7 +147,7 @@ function _drawBoardInit(_board) {
                 let localPosition: vec2<f32> = localPositions[vertexIndex];
 
                 let x: f32 = -1.0 + (f32(column) + localPosition.x) * cellWidth;
-                let y: f32 =  1.0 - (f32(row) + localPosition.y) * cellHeight;
+                let y: f32 = 1.0 - (f32(row) + localPosition.y) * cellHeight;
 
                 return vec2<f32>(x, y);
             }

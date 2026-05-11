@@ -1,3 +1,5 @@
+import { ConfigBoard } from '../page/config-board.js';
+
 export class WebGPU {
     static device;
     static context;
@@ -40,6 +42,13 @@ async function _initWebGPU() {
     }
 
     resizeCanvas(canvas);
+    
+    WebGPU.context.configure({
+        device: WebGPU.device,
+        format: navigator.gpu.getPreferredCanvasFormat(),
+        alphaMode: "opaque",
+    });
+
     draw();
 
     window.addEventListener("resize", () => {
@@ -49,14 +58,32 @@ async function _initWebGPU() {
 }
 
 function resizeCanvas(canvas) {
-    const width = Math.floor(canvas.clientWidth);
-    const height = Math.floor(canvas.clientHeight);
-    canvas.width = width;
-    canvas.height = height;
-    
-    WebGPU.context.configure({
-        device: WebGPU.device,
-        format: navigator.gpu.getPreferredCanvasFormat(),
-        alphaMode: "opaque",
-    });
+    const boardWidth = ConfigBoard.board.size_X;
+    const boardHeight = ConfigBoard.board.size_Y;
+
+    const boardAspectRatio = boardWidth / boardHeight;
+
+    const margin = 120;
+
+    const maxWidth = window.innerWidth - margin;
+    const maxHeight = window.innerHeight - canvas.getBoundingClientRect().top - margin;
+
+    let cssWidth = maxWidth;
+    let cssHeight = cssWidth / boardAspectRatio;
+
+    if (cssHeight > maxHeight) {
+        cssHeight = maxHeight;
+        cssWidth = cssHeight * boardAspectRatio;
+    }
+
+    cssWidth = Math.floor(cssWidth);
+    cssHeight = Math.floor(cssHeight);
+
+    canvas.style.width = `${cssWidth}px`;
+    canvas.style.height = `${cssHeight}px`;
+
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = Math.floor(cssWidth * dpr);
+    canvas.height = Math.floor(cssHeight * dpr);
 }
