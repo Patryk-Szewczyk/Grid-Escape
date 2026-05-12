@@ -1,7 +1,7 @@
 export class ConfigBoard {
     static board = {
-        size_X: 11, // MIN: 7
-        size_Y: 11, // MIN: 7
+        size_X: 50, // MIN: 7
+        size_Y: 50, // MIN: 7
         sideInviolacy: 50 // % // MIN: 50
     };
     static path = {
@@ -14,6 +14,7 @@ export const BoardLegend = Object.freeze({
     Start: 1,
     End: 2,
     Path: 3,
+    PathFinish: 4,
     Joint: 7,
     Wall: 8,
     Boundary: 9

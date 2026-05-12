@@ -288,9 +288,9 @@ function _setGates(board) {
     function determineGateBeginPathPoint(y, x, side) {
         // console.log(`x: ${x}, y: ${y}, side: ${side}`);
         switch (side) {
-            case GateSides.Left: x++;  break;
-            case GateSides.Top: y++;  break;
-            case GateSides.Right: x--;  break;
+            case GateSides.Left: x++; break;
+            case GateSides.Top: y++; break;
+            case GateSides.Right: x--; break;
             case GateSides.Bottom: y--; break;
         }
         // console.log(`x: ${x}, y: ${y}`);
@@ -301,41 +301,163 @@ function _setGates(board) {
 }
 
 function _setPath(board = [], gatesBeginPathPoints = []) {
-    console.log(gatesBeginPathPoints);
+    // console.log(gatesBeginPathPoints);
     console.log(board);
     const size_X = ConfigBoard.board.size_X;
     const size_Y = ConfigBoard.board.size_Y;
     let isCollide = false;
-    const pathMarkerStart_BEGIN = gatesBeginPathPoints[0];
-    const pathMarkerEnd_BEGIN = gatesBeginPathPoints[1];
-    let pathMarkerStart = gatesBeginPathPoints[0];
-    let pathMarkerEnd = gatesBeginPathPoints[1];
-    let pathDirection = undefined;
+    let pathPointStart = gatesBeginPathPoints[0];
+    let pathPointEnd = gatesBeginPathPoints[1];
+    let pathCoordinatesStart = [pathPointStart];
+    let data = [];
+    let newPathPoint = [];
+    let pathDirection = 0;
+    let isPathInit = true;
 
     while (!isCollide) {
-        setPathSign(pathMarkerStart);
-        setPathSign(pathMarkerEnd);
+        setPathSign(pathPointStart, 'PathFinish');
+        setPathSign(pathPointEnd, 'PathFinish');
         if (ConfigBoard.path.generatingFromPaths == 1) {
-
+            // Jedna ścieżka na raz:
+            if (isPathInit) {
+                data = determineNewPathPoint(pathPointStart, true);
+                isPathInit = false
+            } else {
+                data = determineNewPathPoint(newPathPoint, false, pathDirection);
+            }
+            newPathPoint = data[0];
+            pathDirection = data[1];
+            setPathSign(newPathPoint, 'Path');
+            checkDoCollideCurrentPath(pathCoordinatesStart, newPathPoint);
+                // reducePath(pathCoordinatesStart, newPathPoint);
+            if (isCollidePathFinish(newPathPoint, 'End')) {
+                isCollide = true;
+            }
         } else {
-
+            // Dwie ścieżki na raz:
         }
-        isCollide = true;
+        // isCollide = true;
     }
 
-    function setPathSign(pathMarkerStart) {
-        const x = pathMarkerStart[0];
-        const y = pathMarkerStart[1]
+    /* TODO:
+    3. Usuwanie ścieżki kiedy zderzy się ze sobą do punktu w którym się zderzyła,
+       zachowując ten punkt.
+    */
+
+    function setPathSign(pathPoint, type, direction = -1) {
+        const x = pathPoint[0];
+        const y = pathPoint[1]
         for (let i = 0; i < size_Y; i++) {
             if (i == y) {
                 for (let j = 0; j < size_X; j++) {
                     if (j == x) {
-                        board[i][j] = BoardLegend.Path;
+                        switch (type) {
+                            case 'Path':
+                                board[i][j] = BoardLegend.Path;
+                                break;
+                            case 'PathFinish':
+                                board[i][j] = BoardLegend.PathFinish;
+                                break;
+                        }
                     }
                 }
             }
         }
     }
+    function determineNewPathPoint(currentPathPoint, isInit, pathDirection = -1) {
+        let sides = [
+            GateSides.Left,
+            GateSides.Top,
+            GateSides.Right,
+            GateSides.Bottom
+        ];
+        
+        let oppositeDirection = -1;
+        switch(pathDirection) {
+            case GateSides.Left: oppositeDirection =  GateSides.Right; break;
+            case GateSides.Top: oppositeDirection =  GateSides.Bottom; break;
+            case GateSides.Right: oppositeDirection =  GateSides.Left; break;
+            case GateSides.Bottom: oppositeDirection =  GateSides.Top; break;
+        }
+        if (!isInit) {
+            sides.splice(oppositeDirection, 1);
+        }
+        let x = 0;
+        let y = 0;
+        let direction = 0;
+        let isCorrectSide = false;
+
+        while (!isCorrectSide) {
+            x = currentPathPoint[0];
+            y = currentPathPoint[1];
+            direction = sides[Math.floor(Math.random() * sides.length)];
+            switch (direction) {
+                case GateSides.Left: x = x - 2; break;
+                case GateSides.Right: x = x + 2; break;
+                case GateSides.Top: y = y + 2; break;
+                case GateSides.Bottom: y = y - 2; break;
+            }
+            if (
+                x > 0
+                && y > 0
+                && x < size_X - 1
+                && y < size_Y - 1
+            ) {
+                isCorrectSide = true
+            }
+        }
+
+        pathCoordinatesStart.push([x, y]);
+
+        return [[x, y], direction];
+    }
+    function checkDoCollideCurrentPath(pathCoordinates, newPathPoint) {
+        let validationPathCoordinates = pathCoordinates.slice(0, -1);
+        for (let i = 0; i < validationPathCoordinates.length; i++) {
+            if (
+                validationPathCoordinates[i][0] == newPathPoint[0]
+                && validationPathCoordinates[i][1] == newPathPoint[1]
+            ) {
+                const collisionPointIndex = i;
+                const collidePathPoints = pathCoordinates.slice(i + 1, pathCoordinates.length - 1);
+                
+                collidePathPoints.forEach(point => {
+                    const x = point[0];
+                    const y = point[1];
+
+                    board[y][x] = BoardLegend.Empty;
+                });
+                pathCoordinatesStart = pathCoordinates.slice(0, i + 1);
+            }
+        }
+    }
+    function isCollidePathFinish(newPathPoint, pathType) {
+        if (pathType == 'Start') {
+            if (
+                newPathPoint[0] == gatesBeginPathPoints[0][0]
+                && newPathPoint[1] == gatesBeginPathPoints[0][1]
+            ) {
+                return true;
+            }
+        } else {
+            if (
+                newPathPoint[0] == gatesBeginPathPoints[1][0]
+                && newPathPoint[1] == gatesBeginPathPoints[1][1]
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+    // function reducePath(pathCoordinatesStart, newPathPoints) {
+    //     console.log('KOLIZJA!');
+    // }
+    function setPathRim(pathCoordinates, gatesBeginPathPoints) {
+        // Narysuj obrzerza wokół obecnego bloku ścieżki na podstawie określania
+        // gdzie jest następny blok ściezki - w pętli while do końca ścieżki.
+    }
+
+    console.log(pathCoordinatesStart);
 
     return board;
 }
