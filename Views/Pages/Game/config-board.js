@@ -13,8 +13,9 @@ export const BoardLegend = Object.freeze({
     Empty: 0,
     Start: 1,
     End: 2,
-    Path: 3,
-    PathFinish: 4,
+    PathSketch: 3,
+    PathDone: 4,
+    PathFinish: 5,
     Joint: 7,
     Wall: 8,
     Boundary: 9

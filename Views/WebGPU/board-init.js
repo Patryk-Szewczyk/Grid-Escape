@@ -84,7 +84,8 @@ function _drawBoardInit(_board) {
             const TILE_EMPTY = ${BoardLegend.Empty};
             const TILE_START = ${BoardLegend.Start};
             const TILE_END = ${BoardLegend.End};
-            const TILE_PATH = ${BoardLegend.Path};
+            const TILE_PATHSKETCH = ${BoardLegend.PathSketch};
+            const TILE_PATHDONE = ${BoardLegend.PathDone};
             const TILE_PATHFINISH  = ${BoardLegend.PathFinish};
             const TILE_JOINT = ${BoardLegend.Joint};
             const TILE_WALL = ${BoardLegend.Wall};
@@ -105,7 +106,7 @@ function _drawBoardInit(_board) {
 
             fn getColorByTile(tile: u32) -> vec3<f32> {
                 if (tile == TILE_EMPTY) {
-                    return vec3<f32>(0.8, 0.8, 0.8);
+                    return vec3<f32>(0.785, 0.785, 0.785);
                 }
                 if (tile == TILE_START) {
                     return vec3<f32>(0.0, 0.4, 1.0);
@@ -113,8 +114,11 @@ function _drawBoardInit(_board) {
                 if (tile == TILE_END) {
                     return vec3<f32>(1.0, 0.4, 0.4);
                 }
-                if (tile == TILE_PATH) {
+                if (tile == TILE_PATHSKETCH) {
                     return vec3<f32>(0.5, 1.0, 0.5);
+                }
+                if (tile == TILE_PATHDONE) {
+                    return vec3<f32>(1.0, 1.0, 1.0);
                 }
                 if (tile == TILE_PATHFINISH) {
                     return vec3<f32>(1, 1, 0.6);
