@@ -2,8 +2,19 @@
 	ViewData["Title"] = "Screen";
 }
 
-<h1>Screen</h1>
-
-
-
-<a href="/page/users">PLAY</a>
+<section class="section section--screen">
+	<img src="/css/images/screen.png" class="image" />
+	<a class="a" href="/page/users">
+		<button class="button button--screen">
+			P L A Y
+			<div id="clip">
+				<div id="leftTop" class="corner"></div>
+				<div id="rightBottom" class="corner"></div>
+				<div id="rightTop" class="corner"></div>
+				<div id="leftBottom" class="corner"></div>
+			</div>
+			<span id="rightArrow" class="arrow"></span>
+			<span id="leftArrow" class="arrow"></span>
+		</button>
+	</a>
+</section>

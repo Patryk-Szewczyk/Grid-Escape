@@ -24,7 +24,9 @@ BUTTON_drawBoard.addEventListener("click", () => {
     board = PrepareBoard.setJoints(board);
     let data = PrepareBoard.setGates(board);
     board = data[0];
+    console.log('path generation START');
     board = PrepareBoard.setPath(board, data[1]);
+    console.log('path generation FINISH');
     // console.log(board);
     WebGPU.isWebGPU();
     BoardInit.drawBoardInit(board);

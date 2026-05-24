@@ -491,7 +491,7 @@ function _setPath(board = [], gatesBeginPathPoints = []) {
         const prevPoint = pathCoordinates[pathCoordinates.length - 2];
         const directionNext = checkDirection(startPoint, nextPoint);
         let pointsToPathDone = [startPoint, endPoint];
-        switch (directionNext) {
+        switch (checkDirection(startPoint, nextPoint)) {
             case GateSides.Left:
                 pointsToPathDone.push([startPoint[0] - 1, startPoint[1]]);
                 break;

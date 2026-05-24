@@ -1,2 +1,2 @@
-﻿//window.location.href = "/page/screen";
-window.location.href = "/page/game";
+﻿window.location.href = "/page/screen";
+// window.location.href = "/page/game";
