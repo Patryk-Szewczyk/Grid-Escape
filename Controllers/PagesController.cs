@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using User = Grid_Escape.Models.ModelEntitiesUser.User;
+using Users = Grid_Escape.Models.ModelServicesUsers.Users;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -6,6 +8,16 @@ namespace Grid_Escape.Controllers {
         [HttpGet("screen")]
         public IActionResult Screen() {
             return View("~/Views/Pages/Screen/Screen.cshtml");
+        }
+
+        [HttpGet("login")]
+        public IActionResult Users() {
+            return View("~/Views/Pages/Login/Login.cshtml");
+        }
+        
+        [HttpGet("register")]
+        public IActionResult CreateAccount() {
+            return View("~/Views/Pages/Register/Register.cshtml");
         }
 
         [HttpGet("game")]
@@ -32,10 +44,42 @@ namespace Grid_Escape.Controllers {
         public IActionResult Credits() {
             return View("~/Views/Pages/Credits/Credits.cshtml");
         }
+    }
 
-        [HttpGet("users")]
-        public IActionResult Users() {
-            return View("~/Views/Pages/Users/Users.cshtml");
+    [Route("account")]
+    public class AccountController : Controller {
+        [HttpPost("register")]
+        [ValidateAntiForgeryToken]
+        public IActionResult RegisterAccount(string name, string email, string password) {
+            // ModelConsole.ConsoleWriteCurrentTime(HttpContext.TraceIdentifier, name);
+            var tuple = Users.RegisterUser(name, email, password);
+            User? user = tuple.Item1;
+            bool[] userValidationResults = tuple.Item2;
+            ViewData["isEmptyName"] = userValidationResults[3] ? false : userValidationResults[0];
+            ViewData["isEmptyEmail"] = userValidationResults[4] ? false : userValidationResults[1];
+            ViewData["isEmptyPassword"] = userValidationResults[2];
+            ViewData["isTheSameName"] = userValidationResults[3];
+            ViewData["isTheSameEmail"] = userValidationResults[4];
+            if (user == null) {
+                return View("~/Views/Pages/Register/Register.cshtml");
+            }
+            return Redirect("/page/login");
+        }
+
+        [HttpPost("login")]
+        [ValidateAntiForgeryToken]
+        public IActionResult LoginAccount(string email, string password) {
+            var tuple = Users.LoginUser(email, password);
+            User? user = tuple.Item1;
+            bool[] userValidationResults = tuple.Item2;
+            ViewData["isEmptyEmail"] = userValidationResults[2] ? false : userValidationResults[0];
+            ViewData["isEmptyPassword"] = userValidationResults[2] ? false : userValidationResults[1];
+            ViewData["isIncorrectLogin"] = userValidationResults[2];
+            if (user == null) {
+                return View("~/Views/Pages/Login/Login.cshtml");
+            }
+            Users.loggedUser = user;
+            return Redirect("/page/menu");
         }
     }
 }

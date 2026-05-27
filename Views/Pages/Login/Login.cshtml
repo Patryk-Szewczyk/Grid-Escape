@@ -1,0 +1,72 @@
+﻿@{
+	ViewData["Title"] = "Users";
+
+    bool isEmptyEmail = ViewData["isEmptyEmail"] as bool? ?? false;
+    bool isEmptyPassword = ViewData["isEmptyPassword"] as bool? ?? false;
+    bool isIncorrectLogin = ViewData["isIncorrectLogin"] as bool? ?? false;
+}
+
+<section class="section section--users">
+    <div class="login-card">
+        <img class="login-logo" src="/css/images/ahns.png" />
+        <h1 class="login-title">Logowanie użytkownika</h1>
+		@if (isEmptyEmail) {
+			<div class="login-status login-status-warning">
+                <strong>Nie podałeś emailu!</strong>
+                <span>Podaj email</span>
+            </div>
+		}
+		@if (isEmptyPassword) {
+			<div class="login-status login-status-warning">
+                <strong>Nie podałeś hasła!</strong>
+                <span>Podaj hasło</span>
+            </div>
+		}
+		@if (isIncorrectLogin) {
+			<div class="login-status login-status-warning">
+                <strong>Błędny login lub hasło</strong>
+                <span>Podaj poprawne dane logowania</span>
+            </div>
+		}
+        <form class="login-form" asp-controller="account" asp-action="login" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input 
+                    id="email"
+                    name="email"
+                    type="text"
+                    autocomplete="username"
+                    placeholder="np. janusz@nosacz.com" />
+            </div>
+            <div class="form-group">
+                <div class="label-row">
+                    <label for="password">Hasło</label>
+                    @* <a href="/Account/ForgotPassword">Nie pamiętasz hasła?</a> *@
+                </div>
+                <input 
+                    id="password"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    placeholder="Wpisz hasło" />
+            </div>
+            <button class="login-button" type="submit">
+                Zaloguj się
+            </button>
+        </form>
+        <div class="login-divider">
+            <span></span>
+            <div>lub</div>
+            <span></span>
+        </div>
+        <div class="login-actions">
+            <a class="secondary-button" href="/page/register">
+                Utwórz nowe konto
+            </a>
+            <a class="secondary-button" href="/">
+                Wróć na ekran startowy
+            </a>
+        </div>
+    </div>
+</section>
