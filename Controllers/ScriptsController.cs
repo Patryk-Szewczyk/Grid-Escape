@@ -14,6 +14,11 @@ namespace Grid_Escape.Controllers {
             return ReturnPhysicalFile("Home", "index.js");
         }
 
+        [HttpGet("page/ranking.js")]
+        public IActionResult Ranking() {
+            return ReturnPhysicalFile("Pages", "Ranking", "ranking.js");
+        }
+
         [HttpGet("page/game.js")]
         public IActionResult Game() {
             return ReturnPhysicalFile("Pages", "Game", "game.js");

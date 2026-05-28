@@ -10,41 +10,41 @@
 
 
 
-<section class="section section--users">
-    <div class="login-card">
-        <img class="login-logo" src="/css/images/ahns.png" />
-        <h1 class="login-title">Rejestracja użytkownika</h1>
+<section class="section section--register">
+    <div class="register-card">
+        <img class="logo--1" src="/css/images/ahns.png" />
+        <h1 class="tittle--form-1">Rejestracja użytkownika</h1>
 		@if (isEmptyName) {
-			<div class="login-status login-status-warning">
+			<div class="register-status register-status-warning">
                 <strong>Nie podałeś nazwy użytkownika!</strong>
                 <span>Podaj nazwę użytkownika</span>
             </div>
 		}
 		@if (isTheSameName) {
-			<div class="login-status login-status-warning">
+			<div class="register-status register-status-warning">
                 <strong>Podana przez ciebie nazwa użytkownika już istnieje!</strong>
                 <span>Podaj inną nazwę użytkownika</span>
             </div>
 		}
 		@if (isEmptyEmail) {
-			<div class="login-status login-status-warning">
+			<div class="register-status register-status-warning">
                 <strong>Nie podałeś emailu!</strong>
                 <span>Podaj email</span>
             </div>
 		}
 		@if (isTheSameEmail) {
-			<div class="login-status login-status-warning">
+			<div class="register-status register-status-warning">
                 <strong>Podany przez ciebie email już istnieje!</strong>
                 <span>Podaj inny email</span>
             </div>
 		}
 		@if (isEmptyPassword) {
-			<div class="login-status login-status-warning">
+			<div class="register-status register-status-warning">
                 <strong>Nie podałeś hasła!</strong>
                 <span>Podaj hasło</span>
             </div>
 		}
-        <form class="login-form" asp-controller="account" asp-action="register" method="post">
+        <form class="register-form" asp-controller="account" asp-action="register" method="post">
             @Html.AntiForgeryToken()
             <div class="form-group">
                 <label for="email">Nazwa użytkownika</label>
@@ -72,17 +72,17 @@
                     autocomplete="current-password"
                     placeholder="Wpisz hasło" />
             </div>
-            <button class="login-button" type="submit">
+            <button class="button--form-1" type="submit">
                 Utwórz konto
             </button>
         </form>
-        <div class="login-divider">
+        <div class="register-divider">
             <span></span>
             <div>lub</div>
             <span></span>
         </div>
-        <div class="login-actions">
-            <a class="secondary-button" href="/page/login">
+        <div class="register-actions">
+            <a class="button--form-2" href="/page/login">
                 Wróć na na stronę logowania
             </a>
         </div>

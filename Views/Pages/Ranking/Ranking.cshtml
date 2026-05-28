@@ -1,9 +1,86 @@
 ﻿@{
-	ViewData["Title"] = "Ranking";
+    ViewData["Title"] = "Ranking";
 }
 
-<h1>Ranking</h1>
+<section class="section section--ranking">
+    <div class="ranking-card">
+        <header class="ranking-card__header">
+            <h1 class="tittle--form-1">Ranking</h1>
+            <p class="ranking-card__subtitle">
+                Zestawienie graczy według wyników, czasu gry oraz ukończonych labiryntów.
+            </p>
+        </header>
+        <div class="ranking-card__sort-panel">
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
+                data-sort-type="name">
+                Nazwa
+            </button>
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
+                data-sort-type="completedMazes">
+                Zakończone labirynty
+            </button>
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
+                data-sort-type="totalScore">
+                Całkowity wynik
+            </button>
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
+                data-sort-type="bestScore">
+                Najlepszy wynik
+            </button>
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
+                data-sort-type="totalPlayTime">
+                Całkowity czas gry
+            </button>
+        </div>
+        <div class="ranking-card__table-wrapper">
+            <table class="ranking-card__table">
+                <thead class="ranking-card__table-head">
+                    <tr class="ranking-card__table-row">
+                        <th class="ranking-card__table-header">Nr</th>
+                        <th class="ranking-card__table-header">Nazwa</th>
+                        <th class="ranking-card__table-header">Zakończone labirynty</th>
+                        <th class="ranking-card__table-header">Całkowity wynik</th>
+                        <th class="ranking-card__table-header">Najlepszy wynik</th>
+                        <th class="ranking-card__table-header">Całkowity czas gry</th>
+                    </tr>
+                </thead>
+                <tbody class="ranking-card__table-body" id="rankingTableBody">
+                    <tr class="ranking-card__table-row">
+                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td> <!--określienie miejsca automatycznie po posortowaniu wg danego kryterium -->
+                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 1</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">12</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">32897</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">32897</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">4350000</td> <!--zamiana milisekund w js automatycznie przed wypisaniem danych-->
+                    </tr>
+                    <tr class="ranking-card__table-row">
+                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 4</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">32</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">32323</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">3434</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">5343</td>
+                    </tr>
+                    <tr class="ranking-card__table-row">
+                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 2</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">878</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">7857</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">575577</td>
+                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">2337824678</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <a class="button--form-2" href="/page/menu">Wróć</a>
+    </div>
+</section>
 
-
-
-<a href="/page/menu">Back</a>
+@section Scripts {
+    <script type="module" src="/script/page/ranking.js"></script>
+}

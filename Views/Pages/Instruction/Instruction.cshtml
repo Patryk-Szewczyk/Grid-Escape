@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Instruction";
+}
+
+<section class="section section--instruction">
+    <div class="instruction-card">
+        <header class="instruction-card__header">
+            <h1 class="tittle--form-1">Instrukcja</h1>
+            <p class="instruction-card__subtitle">
+                Przejdź przez proceduralnie generowane labirynty w jak najkrótszym czasie.
+            </p>
+        </header>
+        <div class="instruction-card__content">
+            <article class="instruction-card__section">
+                <h2 class="instruction-card__title">Cel gry</h2>
+                <p class="instruction-card__text">
+                    Twoim zadaniem jest dotarcie od punktu startowego do wyjścia z labiryntu.
+                    Każdy kolejny labirynt staje się większy, dlatego gra stopniowo zwiększa poziom trudności.
+                </p>
+            </article>
+            <article class="instruction-card__section">
+                <h2 class="instruction-card__title">Sterowanie</h2>
+                <div class="instruction-card__controls">
+                    <div class="instruction-card__control">
+                        <span class="instruction-card__key">W</span>
+                        <span class="instruction-card__key">A</span>
+                        <span class="instruction-card__key">S</span>
+                        <span class="instruction-card__key">D</span>
+                    </div>
+                    <span class="instruction-card__control-description">
+                        Poruszanie graczem po labiryncie.
+                    </span>
+                </div>
+                <div class="instruction-card__controls">
+                    <div class="instruction-card__control">
+                        <span class="instruction-card__key">↑</span>
+                        <span class="instruction-card__key">←</span>
+                        <span class="instruction-card__key">↓</span>
+                        <span class="instruction-card__key">→</span>
+                    </div>
+                    <span class="instruction-card__control-description">
+                        Alternatywne sterowanie strzałkami.
+                    </span>
+                </div>
+            </article>
+            <article class="instruction-card__section">
+                <h2 class="instruction-card__title">Zasady punktacji</h2>
+                <ul class="instruction-card__list">
+                    <li class="instruction-card__item">
+                        Krótszy czas przejścia oznacza lepszy wynik.
+                    </li>
+                    <li class="instruction-card__item">
+                        Większy labirynt zwiększa wartość zdobytych punktów.
+                    </li>
+                    <li class="instruction-card__item">
+                        Po ukończeniu labiryntu wynik zostaje zapisany w rankingu, bazie danych i lokalnie w pliku.
+                    </li>
+                </ul>
+            </article>
+            <article class="instruction-card__section instruction-card__section--warning">
+                <h2 class="instruction-card__title">Ważne</h2>
+                <p class="instruction-card__text">
+                    Liczy się szybkość, ale chaotyczne ruchy mogą wydłużyć trasę.
+                    Najlepszy wynik osiągniesz, gdy połączysz orientację w labiryncie z szybkim podejmowaniem decyzji.
+                </p>
+            </article>
+        </div>
+        <nav class="instruction-navigation">
+            <a class="button--form-2" href="/page/menu">Wróć</a>
+        </nav>
+    </div>
+</section>

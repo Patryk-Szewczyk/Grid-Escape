@@ -1,19 +1,19 @@
-using User = Grid_Escape.Models.ModelEntitiesUser.User;
-using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
+using User = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
+// using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 using ModelFile = Grid_Escape.Models.ModelFileJson;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc;
+// using Microsoft.AspNetCore.Mvc;
 
 namespace Grid_Escape.Models {
-    public class ModelServicesUsers {
-        public static class Users {
+    public class ModelServicesUserAccount {
+        public static class UserAccount {
             private static List<User>? UsersList = null;
             public static User? loggedUser = null;
             public static readonly string usersJsonPath = Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Models",
                 "Repositories",
-                "Users.json"
+                "UsersAccount.json"
             );
 
             public static User? FindUserById(int userId) {
@@ -63,11 +63,11 @@ namespace Grid_Escape.Models {
                     Name = name.Trim(),
                     Email = email.Trim(),
                     Password = password,
-                    CompletedMazes = 0,
-                    TotalRankingScore = 0,
-                    BestRankingScore = 0,
-                    TotalPlayTimeMilliseconds = 0,
-                    MazeRuns = new List<MazeRun>()
+                    // CompletedMazes = 0,
+                    // TotalRankingScore = 0,
+                    // BestRankingScore = 0,
+                    // TotalPlayTimeMilliseconds = 0,
+                    // MazeRuns = new List<MazeRun>()
                 };
                 UsersList.Add(user);
                 SaveUsersToJson(UsersList);
@@ -99,26 +99,26 @@ namespace Grid_Escape.Models {
                 return (user, [isEmptyEmail, isEmptyPassword, isIncorrectLogin]);
             }
             // Dopiero po przejściu labiryntu
-            public static MazeRun? CreateMazeRun(int userId, int[] size, long timeMilliseconds, int score, byte[][] map) {
-                if (UsersList == null) {
-                    return null;
-                }
-                User? user = FindUserById(userId);
-                if (user == null) {
-                    return null;
-                }
-                int mazeRunsCount = user.MazeRuns.Count;
-                MazeRun mazeRun = new MazeRun {
-                    Id = (mazeRunsCount == 0) ? 1 : mazeRunsCount + 1,
-                    Size = [size[0], size[1]],
-                    TimeMilliseconds = timeMilliseconds,
-                    Score = score,
-                    Map = map
-                };
-                user.MazeRuns.Add(mazeRun); // TODO: Przetestuj czy to działa
-                SaveUsersToJson(UsersList); // TODO: Przetestuj czy to działa
-                return mazeRun;
-            }
+            // public static MazeRun? CreateMazeRun(int userId, int[] size, long timeMilliseconds, int score, byte[][] map) {
+            //     if (UsersList == null) {
+            //         return null;
+            //     }
+            //     User? user = FindUserById(userId);
+            //     if (user == null) {
+            //         return null;
+            //     }
+            //     int mazeRunsCount = user.MazeRuns.Count;
+            //     MazeRun mazeRun = new MazeRun {
+            //         Id = (mazeRunsCount == 0) ? 1 : mazeRunsCount + 1,
+            //         Size = [size[0], size[1]],
+            //         TimeMilliseconds = timeMilliseconds,
+            //         Score = score,
+            //         Map = map
+            //     };
+            //     user.MazeRuns.Add(mazeRun); // TODO: Przetestuj czy to działa
+            //     SaveUsersToJson(UsersList); // TODO: Przetestuj czy to działa
+            //     return mazeRun;
+            // }
             public static IReadOnlyList<User>? GetAllUsers() {
                 if (UsersList == null) {
                     return null;
@@ -158,45 +158,45 @@ namespace Grid_Escape.Models {
                 SaveUsersToJson(users);
                 return true;
             }
-            public static bool AddCompleteMaze(int userId) {
-                User? user = FindUserById(userId);
-                if (user == null || UsersList == null) {
-                    return false;
-                }
-                user.CompletedMazes++;
-                SaveUsersToJson(UsersList);
-                return true;
-            }
-            public static bool UpdateTotalPlayTime(int userId, long timeMilliseconds) {
-                User? user = FindUserById(userId);
-                if (user == null || UsersList == null) {
-                    return false;
-                }
-                user.TotalPlayTimeMilliseconds += timeMilliseconds;
-                SaveUsersToJson(UsersList);
-                return true;
-            }
-            public static bool AddRankingPoints(int userId, int[] mazeSize, long timeMilliseconds) {
-                User? user = FindUserById(userId);
-                if (user == null || UsersList == null) {
-                    return false;
-                }
-                int width = mazeSize[0];
-                int height = mazeSize[1];
-                int cellCount = width * height;
-                long expectedTimeMilliseconds = cellCount * 250L;
-                int basePoints = cellCount;
-                int speedBonus;
-                if (timeMilliseconds <= expectedTimeMilliseconds) {
-                    speedBonus = cellCount;
-                }
-                else {
-                    speedBonus = (int)Math.Max(1, cellCount * expectedTimeMilliseconds / timeMilliseconds);
-                }
-                user.TotalRankingScore += basePoints + speedBonus;
-                SaveUsersToJson(UsersList);
-                return true;
-            }
+            // public static bool AddCompleteMaze(int userId) {
+            //     User? user = FindUserById(userId);
+            //     if (user == null || UsersList == null) {
+            //         return false;
+            //     }
+            //     user.CompletedMazes++;
+            //     SaveUsersToJson(UsersList);
+            //     return true;
+            // }
+            // public static bool UpdateTotalPlayTime(int userId, long timeMilliseconds) {
+            //     User? user = FindUserById(userId);
+            //     if (user == null || UsersList == null) {
+            //         return false;
+            //     }
+            //     user.TotalPlayTimeMilliseconds += timeMilliseconds;
+            //     SaveUsersToJson(UsersList);
+            //     return true;
+            // }
+        //     public static bool AddRankingPoints(int userId, int[] mazeSize, long timeMilliseconds) {
+        //         User? user = FindUserById(userId);
+        //         if (user == null || UsersList == null) {
+        //             return false;
+        //         }
+        //         int width = mazeSize[0];
+        //         int height = mazeSize[1];
+        //         int cellCount = width * height;
+        //         long expectedTimeMilliseconds = cellCount * 250L;
+        //         int basePoints = cellCount;
+        //         int speedBonus;
+        //         if (timeMilliseconds <= expectedTimeMilliseconds) {
+        //             speedBonus = cellCount;
+        //         }
+        //         else {
+        //             speedBonus = (int)Math.Max(1, cellCount * expectedTimeMilliseconds / timeMilliseconds);
+        //         }
+        //         user.TotalRankingScore += basePoints + speedBonus;
+        //         SaveUsersToJson(UsersList);
+        //         return true;
+        //     }
         }
     }
 }

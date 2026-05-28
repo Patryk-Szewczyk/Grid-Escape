@@ -1,0 +1,16 @@
+@using ServiceUsers= Grid_Escape.Models.ModelServicesUserAccount.UserAccount
+
+@{
+    ViewData["Title"] = "Profile";
+    ModelEntitiesUserAccount.UserAccount? loggedUser = ServiceUsers.loggedUser;
+}
+
+<section class="section section--profile">
+    <div class="profile-card">
+        <img class="logo--1" src="/css/images/ahns.png" />
+        <nav class="profile-navigation">
+			<h1 class="tittle--form-1">@loggedUser?.Name</h1>
+			<a class="button--form-2" href="/page/menu">Wróć</a>
+        </nav>
+    </div>
+</section>

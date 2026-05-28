@@ -1,15 +1,15 @@
 ﻿@{
-	ViewData["Title"] = "Users";
+	ViewData["Title"] = "Login";
 
     bool isEmptyEmail = ViewData["isEmptyEmail"] as bool? ?? false;
     bool isEmptyPassword = ViewData["isEmptyPassword"] as bool? ?? false;
     bool isIncorrectLogin = ViewData["isIncorrectLogin"] as bool? ?? false;
 }
 
-<section class="section section--users">
+<section class="section section--login">
     <div class="login-card">
-        <img class="login-logo" src="/css/images/ahns.png" />
-        <h1 class="login-title">Logowanie użytkownika</h1>
+        <img class="logo--1" src="/css/images/ahns.png" />
+        <h1 class="tittle--form-1">Logowanie użytkownika</h1>
 		@if (isEmptyEmail) {
 			<div class="login-status login-status-warning">
                 <strong>Nie podałeś emailu!</strong>
@@ -51,7 +51,7 @@
                     autocomplete="current-password"
                     placeholder="Wpisz hasło" />
             </div>
-            <button class="login-button" type="submit">
+            <button class="button--form-1" type="submit">
                 Zaloguj się
             </button>
         </form>
@@ -61,10 +61,10 @@
             <span></span>
         </div>
         <div class="login-actions">
-            <a class="secondary-button" href="/page/register">
+            <a class="button--form-2" href="/page/register">
                 Utwórz nowe konto
             </a>
-            <a class="secondary-button" href="/">
+            <a class="button--form-2" href="/">
                 Wróć na ekran startowy
             </a>
         </div>

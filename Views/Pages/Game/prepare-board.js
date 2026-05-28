@@ -19,6 +19,9 @@ export class PrepareBoard {
     static setPath(board, targets) {
         return _setPath(board, targets);
     }
+    static setOffshoots(board) {
+        return _setOffshoots(board);
+    }
 }
 
 function _setBoard() {
@@ -550,7 +553,344 @@ function _setPath(board = [], gatesBeginPathPoints = []) {
     return board;
 }
 
+
+
+
+
 function _setOffshoots(board = []) {
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+
+    let availableFields = createAvailableFields();
+
+    // Jeżeli ścieżka główna nie została jeszcze wygenerowana,
+    // nie ma do czego podłączać odnóg.
+    if (!hasExistingPath()) {
+        return board;
+    }
+
+    while (availableFields.length > 0) {
+        const randomIndex = Math.floor(Math.random() * availableFields.length);
+        const startPoint = availableFields[randomIndex];
+
+        let offshootCoordinates = [startPoint];
+        let currentPoint = startPoint;
+        let pathDirection = -1;
+        let isCollide = false;
+
+        // Zabezpieczenie awaryjne przed nieskończoną pętlą.
+        // Normalnie Wilson/random walk powinien dojść do istniejącego drzewa.
+        let guard = 0;
+        const guardLimit = size_X * size_Y * 100;
+
+        while (!isCollide && guard < guardLimit) {
+            guard++;
+
+            const data = determineNewOffshootPoint(currentPoint, pathDirection);
+            const newPathPoint = data[0];
+            pathDirection = data[1];
+
+            const loopIndex = findPointIndex(offshootCoordinates, newPathPoint);
+
+            // Wycinanie pętli: jeżeli spacer wrócił do własnego punktu,
+            // zostawiamy tylko fragment ścieżki do tego punktu.
+            if (loopIndex !== -1) {
+                offshootCoordinates = offshootCoordinates.slice(0, loopIndex + 1);
+            } else {
+                offshootCoordinates.push(newPathPoint);
+            }
+
+            currentPoint = newPathPoint;
+
+            // Zetknięcie z istniejącą ścieżką:
+            // wtedy cały aktualny spacer zostaje zaakceptowany jako odnoga.
+            if (isExistingPathPoint(newPathPoint)) {
+                isCollide = true;
+            }
+        }
+
+        // Awaryjnie zdejmujemy problematyczny punkt z puli,
+        // żeby generator nie zaciął się na nim na zawsze.
+        if (!isCollide) {
+            removePointFromAvailable(availableFields, startPoint);
+            continue;
+        }
+
+        setOffshootRim(offshootCoordinates);
+        splicePathFromAvailable(availableFields, offshootCoordinates);
+    }
+
     return board;
+
+    function createAvailableFields() {
+        const fields = [];
+
+        // Interesują nas tylko właściwe pola-komórki labiryntu:
+        // x nieparzyste, y nieparzyste.
+        // Pola pomiędzy nimi, czyli Joint, są później zamieniane na korytarze.
+        for (let y = 1; y < size_Y - 1; y += 2) {
+            for (let x = 1; x < size_X - 1; x += 2) {
+                fields.push([x, y]);
+            }
+        }
+
+        // Tutaj spełniamy Twoje wymaganie:
+        // najpierw mamy tablicę kandydatów, a potem przez splice()
+        // usuwamy pola zajęte już przez ścieżkę główną.
+        for (let i = fields.length - 1; i >= 0; i--) {
+            const x = fields[i][0];
+            const y = fields[i][1];
+
+            if (board[y][x] !== BoardLegend.Empty) {
+                fields.splice(i, 1);
+            }
+        }
+
+        return fields;
+    }
+
+    function hasExistingPath() {
+        for (let y = 1; y < size_Y - 1; y += 2) {
+            for (let x = 1; x < size_X - 1; x += 2) {
+                if (isExistingPathPoint([x, y])) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    function determineNewOffshootPoint(currentPathPoint, pathDirection = -1) {
+        let possibleSides = [];
+
+        const x = currentPathPoint[0];
+        const y = currentPathPoint[1];
+
+        const candidates = [
+            [[x - 2, y], GateSides.Left],
+            [[x, y - 2], GateSides.Top],
+            [[x + 2, y], GateSides.Right],
+            [[x, y + 2], GateSides.Bottom]
+        ];
+
+        for (let i = 0; i < candidates.length; i++) {
+            const point = candidates[i][0];
+            const direction = candidates[i][1];
+
+            if (isCorrectOffshootPoint(point)) {
+                possibleSides.push([point, direction]);
+            }
+        }
+
+        // Tak jak u Ciebie w głównej ścieżce:
+        // unikamy natychmiastowego cofnięcia, ale tylko wtedy,
+        // gdy istnieje więcej niż jedna możliwość ruchu.
+        if (possibleSides.length > 1) {
+            const oppositeDirection = determineOppositeDirection(pathDirection);
+
+            for (let i = possibleSides.length - 1; i >= 0; i--) {
+                if (possibleSides[i][1] === oppositeDirection) {
+                    possibleSides.splice(i, 1);
+                    break;
+                }
+            }
+        }
+
+        const randomIndex = Math.floor(Math.random() * possibleSides.length);
+
+        return possibleSides[randomIndex];
+    }
+
+    function isCorrectOffshootPoint(point) {
+        const x = point[0];
+        const y = point[1];
+
+        if (
+            x <= 0
+            || y <= 0
+            || x >= size_X - 1
+            || y >= size_Y - 1
+        ) {
+            return false;
+        }
+
+        // Odnoga może iść po pustych polach albo zakończyć się
+        // przez wejście w istniejącą ścieżkę.
+        return (
+            board[y][x] === BoardLegend.Empty
+            || isExistingPathPoint(point)
+        );
+    }
+
+    function isExistingPathPoint(point) {
+        const x = point[0];
+        const y = point[1];
+
+        return (
+            board[y][x] === BoardLegend.PathDone
+            || board[y][x] === BoardLegend.PathFinish
+        );
+    }
+
+    function setOffshootRim(pathCoordinates) {
+        if (pathCoordinates.length < 2) {
+            return;
+        }
+
+        // Ostatni punkt jest już istniejącą ścieżką.
+        // Nie budujemy wokół niego nowych ścian, tylko podłączamy do niego odnogę.
+        for (let i = 0; i < pathCoordinates.length - 1; i++) {
+            const currentPoint = pathCoordinates[i];
+            const nextPoint = pathCoordinates[i + 1];
+            const prevPoint = i > 0 ? pathCoordinates[i - 1] : null;
+
+            const x = currentPoint[0];
+            const y = currentPoint[1];
+
+            const usedDirections = [];
+
+            if (prevPoint !== null) {
+                usedDirections.push(checkDirection(currentPoint, prevPoint));
+            }
+
+            usedDirections.push(checkDirection(currentPoint, nextPoint));
+
+            setPathSign(currentPoint, 'PathDone');
+            setBetweenPoints(currentPoint, nextPoint, 'PathDone');
+
+            const neighbours = [
+                [[x - 1, y], GateSides.Left],
+                [[x, y - 1], GateSides.Top],
+                [[x + 1, y], GateSides.Right],
+                [[x, y + 1], GateSides.Bottom]
+            ];
+
+            for (let j = 0; j < neighbours.length; j++) {
+                const neighbourPoint = neighbours[j][0];
+                const neighbourDirection = neighbours[j][1];
+
+                if (!usedDirections.includes(neighbourDirection)) {
+                    const nx = neighbourPoint[0];
+                    const ny = neighbourPoint[1];
+
+                    if (
+                        nx > 0
+                        && ny > 0
+                        && nx < size_X - 1
+                        && ny < size_Y - 1
+                        && board[ny][nx] !== BoardLegend.PathDone
+                    ) {
+                        setPathSign(neighbourPoint, 'Boundary');
+                    }
+                }
+            }
+        }
+
+        // Punkt kolizyjny jest istniejącą ścieżką.
+        // To przypomina wbicie nowego przewodu do już działającej instalacji:
+        // nie przebudowujemy całej skrzynki, tylko dokładamy połączenie.
+        const lastPoint = pathCoordinates[pathCoordinates.length - 1];
+        setPathSign(lastPoint, 'PathDone');
+    }
+
+    function setBetweenPoints(a, b, type) {
+        const x = (a[0] + b[0]) / 2;
+        const y = (a[1] + b[1]) / 2;
+
+        setPathSign([x, y], type);
+    }
+
+    function setPathSign(pathPoint, type) {
+        switch (type) {
+            case 'PathSketch':
+                board[pathPoint[1]][pathPoint[0]] = BoardLegend.PathSketch;
+                break;
+            case 'PathFinish':
+                board[pathPoint[1]][pathPoint[0]] = BoardLegend.PathFinish;
+                break;
+            case 'Boundary':
+                board[pathPoint[1]][pathPoint[0]] = BoardLegend.Boundary;
+                break;
+            case 'PathDone':
+                board[pathPoint[1]][pathPoint[0]] = BoardLegend.PathDone;
+                break;
+        }
+    }
+
+    function splicePathFromAvailable(fields, pathCoordinates) {
+        for (let i = 0; i < pathCoordinates.length; i++) {
+            removePointFromAvailable(fields, pathCoordinates[i]);
+        }
+    }
+    
+    function removePointFromAvailable(fields, point) {
+        for (let i = fields.length - 1; i >= 0; i--) {
+            if (
+                fields[i][0] === point[0]
+                && fields[i][1] === point[1]
+            ) {
+                fields.splice(i, 1);
+                return;
+            }
+        }
+    }
+
+    function findPointIndex(pathCoordinates, point) {
+        for (let i = 0; i < pathCoordinates.length; i++) {
+            if (
+                pathCoordinates[i][0] === point[0]
+                && pathCoordinates[i][1] === point[1]
+            ) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    function determineOppositeDirection(direction) {
+        switch (direction) {
+            case GateSides.Left:
+                return GateSides.Right;
+            case GateSides.Top:
+                return GateSides.Bottom;
+            case GateSides.Right:
+                return GateSides.Left;
+            case GateSides.Bottom:
+                return GateSides.Top;
+        }
+        return -1;
+    }
+
+    function checkDirection(a, b) {
+        const x = a[0] - b[0];
+        const y = a[1] - b[1];
+        if (y === 0) {
+            if (x > 0) {
+                return GateSides.Left;
+            }
+            if (x < 0) {
+                return GateSides.Right;
+            }
+        }
+        if (x === 0) {
+            if (y > 0) {
+                return GateSides.Top;
+            }
+            if (y < 0) {
+                return GateSides.Bottom;
+            }
+        }
+        return -1;
+    }
 }
+
+
+
+
+
+
+
+
 // console.log('UPDATE');

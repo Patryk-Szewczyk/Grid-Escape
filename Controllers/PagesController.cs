@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using User = Grid_Escape.Models.ModelEntitiesUser.User;
-using Users = Grid_Escape.Models.ModelServicesUsers.Users;
+﻿using Grid_Escape.Models;
+using Microsoft.AspNetCore.Mvc;
+using UserAccount = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
+using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.UserAccount;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -20,6 +21,11 @@ namespace Grid_Escape.Controllers {
             return View("~/Views/Pages/Register/Register.cshtml");
         }
 
+        [HttpGet("profile")]
+        public IActionResult Profile() {
+            return View("~/Views/Pages/Profile/Profile.cshtml");
+        }
+
         [HttpGet("game")]
         public IActionResult Game() {
             return View("~/Views/Pages/Game/Game.cshtml");
@@ -30,9 +36,9 @@ namespace Grid_Escape.Controllers {
             return View("~/Views/Pages/Menu/Menu.cshtml");
         }
 
-        [HttpGet("options")]
+        [HttpGet("instruction")]
         public IActionResult Options() {
-            return View("~/Views/Pages/Options/Options.cshtml");
+            return View("~/Views/Pages/Instruction/Instruction.cshtml");
         }
 
         [HttpGet("ranking")]
@@ -52,8 +58,8 @@ namespace Grid_Escape.Controllers {
         [ValidateAntiForgeryToken]
         public IActionResult RegisterAccount(string name, string email, string password) {
             // ModelConsole.ConsoleWriteCurrentTime(HttpContext.TraceIdentifier, name);
-            var tuple = Users.RegisterUser(name, email, password);
-            User? user = tuple.Item1;
+            var tuple = UserAccountServices.RegisterUser(name, email, password);
+            UserAccount? user = tuple.Item1;
             bool[] userValidationResults = tuple.Item2;
             ViewData["isEmptyName"] = userValidationResults[3] ? false : userValidationResults[0];
             ViewData["isEmptyEmail"] = userValidationResults[4] ? false : userValidationResults[1];
@@ -69,8 +75,8 @@ namespace Grid_Escape.Controllers {
         [HttpPost("login")]
         [ValidateAntiForgeryToken]
         public IActionResult LoginAccount(string email, string password) {
-            var tuple = Users.LoginUser(email, password);
-            User? user = tuple.Item1;
+            var tuple = UserAccountServices.LoginUser(email, password);
+            UserAccount? user = tuple.Item1;
             bool[] userValidationResults = tuple.Item2;
             ViewData["isEmptyEmail"] = userValidationResults[2] ? false : userValidationResults[0];
             ViewData["isEmptyPassword"] = userValidationResults[2] ? false : userValidationResults[1];
@@ -78,8 +84,16 @@ namespace Grid_Escape.Controllers {
             if (user == null) {
                 return View("~/Views/Pages/Login/Login.cshtml");
             }
-            Users.loggedUser = user;
+            UserAccountServices.loggedUser = user;
+            // ModelConsole.ConsoleWriteList(new List<User> {user});
             return Redirect("/page/menu");
+        }
+
+        [HttpGet("logout")]
+        public IActionResult LogoutAccount() {
+            UserAccountServices.loggedUser = null;
+            // ModelConsole.ConsoleWriteList(new List<User> {Users.loggedUser});
+            return Redirect("/page/login");
         }
     }
 }
