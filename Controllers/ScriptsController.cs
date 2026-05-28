@@ -31,6 +31,10 @@ namespace Grid_Escape.Controllers {
         public IActionResult WebGPU_PrepareBoard() {
             return ReturnPhysicalFile("Pages", "Game", "prepare-board.js");
         }
+        [HttpGet("page/game-loop.js")]
+        public IActionResult GameLoop() {
+            return ReturnPhysicalFile("Pages", "Game", "game-loop.js");
+        }
 
         [HttpGet("webgpu/init.js")]
         public IActionResult WebGPU_Init() {

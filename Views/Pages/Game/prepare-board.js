@@ -36,7 +36,7 @@ function _setBoard() {
         ConfigBoard.board.size_Y++;
     }
 
-    const board = Array.from({ length: ConfigBoard.board.size_Y }, () => new Uint8Array(ConfigBoard.board.size_X));
+    const board = Array.from({ length: ConfigBoard.board.size_Y * 2 }, () => new Uint8Array(ConfigBoard.board.size_X));
 
     return board;
 }

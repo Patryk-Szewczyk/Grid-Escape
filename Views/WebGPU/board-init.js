@@ -136,6 +136,38 @@ function _drawBoardInit(_board) {
                 return vec3<f32>(1.0, 0.0, 1.0);
             }
 
+            const FIELD_SIZE: f32 = 1.0;
+            const WALL_JOINT_SIZE: f32 = 0.2;
+
+            fn getAxisCellSize(index: u32, axisSize: u32) -> f32 {
+                // Boundary:
+                if (index == 0u || index == axisSize - 1u) {
+                    return FIELD_SIZE;
+                }
+                // Wall i Joint:
+                if (index % 2u == 0u) {
+                    return WALL_JOINT_SIZE;
+                }
+                // Path:
+                return FIELD_SIZE;
+            }
+
+            fn getAxisPositionBefore(index: u32, axisSize: u32) -> f32 {
+                var position: f32 = 0.0;
+                for (var i: u32 = 0u; i < index; i = i + 1u) {
+                    position = position + getAxisCellSize(i, axisSize);
+                }
+                return position;
+            }
+
+            fn getAxisTotalSize(axisSize: u32) -> f32 {
+                var totalSize: f32 = 0.0;
+                for (var i: u32 = 0u; i < axisSize; i = i + 1u) {
+                    totalSize = totalSize + getAxisCellSize(i, axisSize);
+                }
+                return totalSize;
+            }
+
             fn getTilePosition(vertexIndex: u32, instanceIndex: u32) -> vec2<f32> {
                 const localPositions = array<vec2<f32>, SHAPE_rectangle>(
                     vec2<f32>(0.0, 0.0),
@@ -150,13 +182,22 @@ function _drawBoardInit(_board) {
                 let column: u32 = instanceIndex % BOARD_SIZE_X;
                 let row: u32 = instanceIndex / BOARD_SIZE_X;
 
-                let cellWidth: f32 = 2.0 / f32(BOARD_SIZE_X);
-                let cellHeight: f32 = 2.0 / f32(BOARD_SIZE_Y);
-
                 let localPosition: vec2<f32> = localPositions[vertexIndex];
 
-                let x: f32 = -1.0 + (f32(column) + localPosition.x) * cellWidth;
-                let y: f32 = 1.0 - (f32(row) + localPosition.y) * cellHeight;
+                let totalBoardWidth: f32 = getAxisTotalSize(BOARD_SIZE_X);
+                let totalBoardHeight: f32 = getAxisTotalSize(BOARD_SIZE_Y);
+
+                let renderUnitWidth: f32 = 2.0 / totalBoardWidth;
+                let renderUnitHeight: f32 = 2.0 / totalBoardHeight;
+
+                let cellStartX: f32 = getAxisPositionBefore(column, BOARD_SIZE_X);
+                let cellStartY: f32 = getAxisPositionBefore(row, BOARD_SIZE_Y);
+
+                let cellSizeX: f32 = getAxisCellSize(column, BOARD_SIZE_X);
+                let cellSizeY: f32 = getAxisCellSize(row, BOARD_SIZE_Y);
+
+                let x: f32 = -1.0 + (cellStartX + localPosition.x * cellSizeX) * renderUnitWidth;
+                let y: f32 = 1.0 - (cellStartY + localPosition.y * cellSizeY) * renderUnitHeight;
 
                 return vec2<f32>(x, y);
             }
