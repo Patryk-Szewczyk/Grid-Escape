@@ -12,21 +12,6 @@ body {
   color: var(--text-main);
 }
 
-.canvas {
-  /* width: 500px;
-  height: 500px; */
-  display: flex;
-  margin: 20px 0;
-}
-
-.section {
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
 
 
 :root {
@@ -246,6 +231,13 @@ a {
 }
 
 
+.section {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
   
 .section--screen {
   position: relative;
@@ -715,4 +707,10 @@ a {
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  .canvas {
+    /* width: 500px;
+    height: 500px; */
+    display: flex;
+    margin: 20px 0;
+  }
 }
