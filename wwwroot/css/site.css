@@ -485,7 +485,7 @@ a {
     align-items: center;
     color: var(--text-main);
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 600;
     background: #21262d;
     border-radius: var(--radius-small);
     border: 1px solid var(--border-normal);
@@ -600,6 +600,9 @@ a {
   }
   .ranking-card__table-row:hover .ranking-card__table-cell {
     background: rgba(39, 97, 195, 0.16);
+  }
+  .ranking-card__table-row:hover .ranking-card__table-cell:not(:first-of-type) {
+    color: var(--text-main);
   }
   .ranking-card__table-body .ranking-card__table-row:last-child .ranking-card__table-cell {
     border-bottom: none;

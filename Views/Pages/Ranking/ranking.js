@@ -1,28 +1,6 @@
 const rankingTableBody = document.getElementById("rankingTableBody");
 const sortButtons = document.querySelectorAll(".ranking-card__sort-button");
 
-function getRows() {
-    return Array.from(rankingTableBody.querySelectorAll(".ranking-card__table-row"));
-}
-
-function getCellText(row, cellClassName) {
-    const cell = row.querySelector(cellClassName);
-    if (cell === null) {
-        return "";
-    }
-    return cell.textContent.trim();
-}
-
-function getCellNumber(row, cellClassName) {
-    const text = getCellText(row, cellClassName);
-    const normalizedText = text.replace(/\s/g, "");
-    const number = Number(normalizedText);
-    if (Number.isNaN(number)) {
-        return 0;
-    }
-    return number;
-}
-
 function formatMillisecondsToTime(milliseconds) {
     const totalSeconds = Math.floor(milliseconds / 1000);
     const hours = Math.floor(totalSeconds / 3600);
@@ -34,114 +12,91 @@ function formatMillisecondsToTime(milliseconds) {
     return `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
 }
 
-function renderTotalPlayTimes() {
-    const rows = getRows();
+function sortRanking(sortType) {
+    const rows = Array.from(rankingTableBody.querySelectorAll(".ranking-card__table-row"));
+
+    rows.sort((firstRow, secondRow) => {
+        if (sortType === "name") {
+            const firstNameCell = firstRow.querySelector(".ranking-card__table-cell--name");
+            const secondNameCell = secondRow.querySelector(".ranking-card__table-cell--name");
+            const firstName = firstNameCell === null ? "" : firstNameCell.textContent.toLowerCase();
+            const secondName = secondNameCell === null ? "" : secondNameCell.textContent.toLowerCase();
+            return firstName.localeCompare(secondName, "pl", { sensitivity: "base", numeric: true });
+        }
+
+        const firstCell = firstRow.querySelector(`.ranking-card__table-cell--${sortType}`);
+        const secondCell = secondRow.querySelector(`.ranking-card__table-cell--${sortType}`);
+        const firstRawValue = firstCell === null ? "0" : firstCell.dataset.sortValue ?? firstCell.textContent;
+        const secondRawValue = secondCell === null ? "0" : secondCell.dataset.sortValue ?? secondCell.textContent;
+        const firstNumber = Number(firstRawValue);
+        const secondNumber = Number(secondRawValue);
+        const safeFirstNumber = Number.isNaN(firstNumber) ? 0 : firstNumber;
+        const safeSecondNumber = Number.isNaN(secondNumber) ? 0 : secondNumber;
+        return safeSecondNumber - safeFirstNumber;
+    });
+
+    for (let index = 0; index < rows.length; index++) {
+        rankingTableBody.appendChild(rows[index]);
+    }
+
     for (let index = 0; index < rows.length; index++) {
         const row = rows[index];
-        const totalTimeCell = row.querySelector(".ranking-card__table-cell--total-time");
-        if (totalTimeCell === null) {
-            continue;
-        }
-        const totalPlayTimeMilliseconds = Number(row.dataset.totalPlayTime);
-        if (Number.isNaN(totalPlayTimeMilliseconds)) {
-            totalTimeCell.textContent = "00:00:00";
-            continue;
-        }
-        totalTimeCell.textContent = formatMillisecondsToTime(totalPlayTimeMilliseconds);
-    }
-}
-
-function getSortValue(row, sortType) {
-    if (sortType === "name") {
-        return getCellText(row, ".ranking-card__table-cell--name").toLowerCase();
-    }
-    if (sortType === "completedMazes") {
-        return getCellNumber(row, ".ranking-card__table-cell--finished-mazes");
-    }
-    if (sortType === "totalScore") {
-        return getCellNumber(row, ".ranking-card__table-cell--total-score");
-    }
-    if (sortType === "bestScore") {
-        return getCellNumber(row, ".ranking-card__table-cell--best-score");
-    }
-    if (sortType === "totalPlayTime") {
-        const totalPlayTimeMilliseconds = Number(row.dataset.totalPlayTime);
-        if (Number.isNaN(totalPlayTimeMilliseconds)) {
-            return 0;
-        }
-        return totalPlayTimeMilliseconds;
-    }
-    return 0;
-}
-
-function compareRows(firstRow, secondRow, sortType) {
-    const firstValue = getSortValue(firstRow, sortType);
-    const secondValue = getSortValue(secondRow, sortType);
-    if (sortType === "name") {
-        return firstValue.localeCompare(secondValue);
-    }
-    return secondValue - firstValue;
-}
-
-function clearPodiumClasses(rows) {
-    for (let index = 0; index < rows.length; index++) {
-        rows[index].classList.remove(
+        row.classList.remove(
             "ranking-card__table-row--first",
             "ranking-card__table-row--second",
             "ranking-card__table-row--third"
         );
-    }
-}
-
-function updatePlaces(rows) {
-    for (let index = 0; index < rows.length; index++) {
-        const placeCell = rows[index].querySelector(".ranking-card__table-cell--nr");
-        if (placeCell === null) {
-            continue;
+        const placeCell = row.querySelector(".ranking-card__table-cell--nr");
+        if (placeCell !== null) {
+            placeCell.textContent = index + 1;
         }
-        placeCell.textContent = index + 1;
         if (index === 0) {
-            rows[index].classList.add("ranking-card__table-row--first");
+            row.classList.add("ranking-card__table-row--first");
         } else if (index === 1) {
-            rows[index].classList.add("ranking-card__table-row--second");
+            row.classList.add("ranking-card__table-row--second");
         } else if (index === 2) {
-            rows[index].classList.add("ranking-card__table-row--third");
+            row.classList.add("ranking-card__table-row--third");
         }
     }
-}
-
-function setActiveSortButton(clickedButton) {
-    for (let index = 0; index < sortButtons.length; index++) {
-        sortButtons[index].classList.remove("ranking-card__sort-button--active");
-    }
-    clickedButton.classList.add("ranking-card__sort-button--active");
-}
-
-function sortRanking(sortType) {
-    const rows = getRows();
-    rows.sort((firstRow, secondRow) => {
-        return compareRows(firstRow, secondRow, sortType);
-    });
-    clearPodiumClasses(rows);
-    for (let index = 0; index < rows.length; index++) {
-        rankingTableBody.appendChild(rows[index]);
-    }
-    updatePlaces(rows);
 }
 
 function initializeRanking() {
-    renderTotalPlayTimes();
+    const rows = Array.from(rankingTableBody.querySelectorAll(".ranking-card__table-row"));
+
+    for (let index = 0; index < rows.length; index++) {
+        const totalTimeCell = rows[index].querySelector(".ranking-card__table-cell--total-time");
+        if (totalTimeCell === null) {
+            continue;
+        }
+        const rawMillisecondsText = totalTimeCell.textContent.trim().replace(/\s/g, "");
+        const totalPlayTimeMilliseconds = Number(rawMillisecondsText);
+        if (Number.isNaN(totalPlayTimeMilliseconds)) {
+            totalTimeCell.dataset.sortValue = "0";
+            totalTimeCell.textContent = "00:00:00";
+            continue;
+        }
+        totalTimeCell.dataset.sortValue = String(totalPlayTimeMilliseconds);
+        totalTimeCell.textContent = formatMillisecondsToTime(totalPlayTimeMilliseconds);
+    }
+
     for (let index = 0; index < sortButtons.length; index++) {
         sortButtons[index].addEventListener("click", () => {
-            const sortType = sortButtons[index].dataset.sortType;
-
-            setActiveSortButton(sortButtons[index]);
+            const clickedButton = sortButtons[index];
+            const sortType = clickedButton.dataset.sortType;
+            if (sortType === undefined) {
+                return;
+            }
+            for (let buttonIndex = 0; buttonIndex < sortButtons.length; buttonIndex++) {
+                sortButtons[buttonIndex].classList.remove("ranking-card__sort-button--active");
+            }
+            clickedButton.classList.add("ranking-card__sort-button--active");
             sortRanking(sortType);
         });
     }
-    sortRanking("bestScore");
+
+    sortRanking("best-score");
     for (let index = 0; index < sortButtons.length; index++) {
-        if (sortButtons[index].dataset.sortType === "bestScore") {
+        if (sortButtons[index].dataset.sortType === "best-score") {
             sortButtons[index].classList.add("ranking-card__sort-button--active");
             break;
         }

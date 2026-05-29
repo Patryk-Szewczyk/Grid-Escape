@@ -586,12 +586,9 @@ function _setOffshoots(board = []) {
                 isCollide = true;
             }
         }
-        
-        if (!isCollide) {
-            removePointFromAvailable(availableFields, startPoint);
-            continue;
-        }
+
         setOffshootRim(offshootCoordinates);
+
         for (let i = 0; i < offshootCoordinates.length; i++) {
             removePointFromAvailable(availableFields, offshootCoordinates[i]);
         }

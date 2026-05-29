@@ -1,27 +1,13 @@
 import { WebGPU } from '/script/webgpu/init.js';
-import { ConfigBoard, BoardLegend } from './config-board.js';
+import { ConfigBoard, BoardLegend, Shapes } from './config-board.js';
 
 export class GameLoop {
-    // static start(board) {
-    //     _startGameLoop(board);
-    // }
     static start(board, onMazeCompleted = null) {
         _startGameLoop(board, onMazeCompleted);
     }
 }
 
-const CONFIG_GameLoop = Object.freeze({
-    SHAPE_rectangle: 6,
 
-    FIELD_SIZE: 1.0,
-
-    // Ustawione tak samo jak w Twoim aktualnym board-init.js.
-    // Jeżeli wrócisz do 1/10, zmień tutaj na 0.1.
-    WALL_JOINT_SIZE: 0.2,
-
-    PLAYER_SIZE: 0.5,
-    PLAYER_SPEED: 5.0
-});
 
 let gameState = null;
 
@@ -76,8 +62,8 @@ function createGameState(board, onMazeCompleted = null) {
         player: {
             x: startWorldPosition.x,
             y: startWorldPosition.y,
-            size: CONFIG_GameLoop.PLAYER_SIZE,
-            speed: CONFIG_GameLoop.PLAYER_SPEED
+            size: ConfigBoard.gameLoop.SIZE_player,
+            speed: ConfigBoard.gameLoop.SPEED_player
         },
 
         renderer: renderer,
@@ -263,12 +249,12 @@ function renderGame() {
     });
 
     renderPass.setPipeline(renderer.pipelineBoard);
-    renderPass.draw(CONFIG_GameLoop.SHAPE_rectangle, 1, 0, 0);
+    renderPass.draw(Shapes.SHAPE_rectangle, 1, 0, 0);
 
     renderPass.setPipeline(renderer.pipelineTiles);
     renderPass.setBindGroup(0, renderer.boardBindGroup);
     renderPass.draw(
-        CONFIG_GameLoop.SHAPE_rectangle,
+        Shapes.SHAPE_rectangle,
         ConfigBoard.board.size_X * ConfigBoard.board.size_Y,
         0,
         0
@@ -278,7 +264,7 @@ function renderGame() {
 
     renderPass.setPipeline(renderer.pipelinePlayer);
     renderPass.setBindGroup(0, renderer.playerBindGroup);
-    renderPass.draw(CONFIG_GameLoop.SHAPE_rectangle, 1, 0, 0);
+    renderPass.draw(Shapes.SHAPE_rectangle, 1, 0, 0);
 
     renderPass.end();
 
@@ -337,7 +323,7 @@ function createPipelineBoard() {
     const shaderModuleBoard = WebGPU.device.createShaderModule({
         code: /* wgsl */ `
 
-            const SHAPE_rectangle = ${CONFIG_GameLoop.SHAPE_rectangle};
+            const SHAPE_rectangle = ${Shapes.SHAPE_rectangle};
 
             struct VertexOutput {
                 @builtin(position) position: vec4<f32>,
@@ -408,10 +394,10 @@ function createPipelineTiles() {
             const TILE_WALL = ${BoardLegend.Wall};
             const TILE_BOUNDARY = ${BoardLegend.Boundary};
 
-            const SHAPE_rectangle = ${CONFIG_GameLoop.SHAPE_rectangle};
+            const SHAPE_rectangle = ${Shapes.SHAPE_rectangle};
 
-            const FIELD_SIZE: f32 = ${CONFIG_GameLoop.FIELD_SIZE};
-            const WALL_JOINT_SIZE: f32 = ${CONFIG_GameLoop.WALL_JOINT_SIZE};
+            const FIELD_SIZE: f32 = ${ConfigBoard.gameLoop.SIZE_field};
+            const WALL_JOINT_SIZE: f32 = ${ConfigBoard.gameLoop.SIZE_wall_joint};
 
             struct Board {
                 cells: array<array<u32, BOARD_SIZE_X>, BOARD_SIZE_Y>,
@@ -581,7 +567,7 @@ function createPipelinePlayer() {
     const shaderModulePlayer = WebGPU.device.createShaderModule({
         code: /* wgsl */ `
 
-            const SHAPE_rectangle = ${CONFIG_GameLoop.SHAPE_rectangle};
+            const SHAPE_rectangle = ${Shapes.SHAPE_rectangle};
 
             struct PlayerData {
                 center: vec2<f32>,
@@ -727,12 +713,12 @@ function getCellCenterPosition(column, row) {
 
 function getAxisCellSize(index, axisSize) {
     if (index === 0 || index === axisSize - 1) {
-        return CONFIG_GameLoop.FIELD_SIZE;
+        return ConfigBoard.gameLoop.SIZE_field;
     }
     if (index % 2 === 0) {
-        return CONFIG_GameLoop.WALL_JOINT_SIZE;
+        return ConfigBoard.gameLoop.SIZE_wall_joint;
     }
-    return CONFIG_GameLoop.FIELD_SIZE;
+    return ConfigBoard.gameLoop.SIZE_field;
 }
 
 function getAxisPositionBefore(index, axisSize) {
@@ -867,9 +853,6 @@ function createCountdownElement() {
 
     return countdownElement;
 }
-
-
-
 
 function tryStartFinishCountdown(currentTime) {
     if (gameState.finishCountdown.isActive) {
