@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using UserAccount = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
 using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
 using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
+using MazeRunServices = Grid_Escape.Models.ModelServicesMazeRun.ServiceMazeRun;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -119,6 +120,14 @@ namespace Grid_Escape.Controllers {
             if (mazeRun.BiggestSize != null) {
                 Console.WriteLine($"Biggest size: {mazeRun.BiggestSize[0]} x {mazeRun.BiggestSize[1]}");
             }
+
+            MazeRunServices.CreateMazeRun(
+                mazeRun.TimeMilliseconds,
+                mazeRun.CompletedMazes,
+                [mazeRun.BiggestSize[0], mazeRun.BiggestSize[1]],
+                mazeRun.TotalScore,
+                mazeRun.BestScore
+            );
 
             return Ok(new {
                 success = true,

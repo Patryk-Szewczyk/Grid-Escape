@@ -6,9 +6,9 @@ export class GameLoop {
         _startGameLoop(board, onMazeCompleted);
     }
 
-    static calculateMazeScore(size, timeInSeconds) {
-        return calculateMazeScore(size, timeInSeconds);
-    }
+    // static calculateMazeScore(size, timeInSeconds) {
+    //     return calculateMazeScore(size, timeInSeconds);
+    // }
 }
 
 const START_GAME_TIME_SECONDS = 5; // 30
