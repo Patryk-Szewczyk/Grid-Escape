@@ -5,20 +5,36 @@ export class GameLoop {
     static start(board, onMazeCompleted = null) {
         _startGameLoop(board, onMazeCompleted);
     }
+
+    static calculateMazeScore(size, timeInSeconds) {
+        return calculateMazeScore(size, timeInSeconds);
+    }
 }
 
+const START_GAME_TIME_SECONDS = 5; // 30
+const FIRST_MAZE_TIME_BONUS_SECONDS = 6;
+const NEXT_MAZE_TIME_BONUS_STEP_SECONDS = 1;
+const NEXT_MAZE_DELAY_MS = 0;
 
+let currentMazeSize = '0 × 0';
+
+let gameTime = 0;
+let remainingGameTimeSeconds = 0;
+let currentMazeElapsedSeconds = 0;
+
+let finishedMazes = 0;
+let biggestSize = [0, 0];
+
+let totalScore = 0;
+let bestScore = 0;
+
+let nextMazeTimeBonusSeconds = FIRST_MAZE_TIME_BONUS_SECONDS;
+
+let isGameRunning = false;
 
 let gameState = null;
 
 const pressedKeys = new Set();
-
-const AllowedPlayerTiles = Object.freeze({
-    [BoardLegend.Start]: true,
-    [BoardLegend.End]: true,
-    [BoardLegend.PathDone]: true,
-    [BoardLegend.PathFinish]: true
-});
 
 function _startGameLoop(board, onMazeCompleted = null) {
     if (gameState !== null && gameState.animationFrameId !== 0) {
@@ -27,7 +43,94 @@ function _startGameLoop(board, onMazeCompleted = null) {
 
     pressedKeys.clear();
 
-    gameState = createGameState(board, onMazeCompleted);
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+
+    if (!isGameRunning) {
+        resetGameStats();
+        isGameRunning = true;
+    }
+
+    currentMazeElapsedSeconds = 0;
+    currentMazeSize = `${size_X} × ${size_Y}`;
+
+    if (size_X * size_Y > biggestSize[0] * biggestSize[1]) {
+        biggestSize = [size_X, size_Y];
+    }
+
+    updateGameHud();
+
+    let startColumn = -1;
+    let startRow = -1;
+
+    for (let y = 0; y < size_Y; y++) {
+        for (let x = 0; x < size_X; x++) {
+            if (board[y][x] === BoardLegend.Start) {
+                startColumn = x;
+                startRow = y;
+                break;
+            }
+        }
+
+        if (startColumn !== -1) {
+            break;
+        }
+    }
+
+    if (startColumn === -1 || startRow === -1) {
+        throw new Error('Nie znaleziono pola BoardLegend.Start na planszy.');
+    }
+
+    const cellStartX = getAxisPositionBefore(startColumn, size_X);
+    const cellStartY = getAxisPositionBefore(startRow, size_Y);
+    const cellSizeX = getAxisCellSize(startColumn, size_X);
+    const cellSizeY = getAxisCellSize(startRow, size_Y);
+
+    const fpsElement = document.querySelector('.data-game-fps');
+
+    if (fpsElement !== null) {
+        fpsElement.dataset.gameFps = 'true';
+        fpsElement.textContent = 'FPS: 0';
+    }
+
+    const countdownElement = document.querySelector('.data-game-countdown');
+
+    if (countdownElement !== null) {
+        countdownElement.dataset.gameCountdown = 'true';
+        countdownElement.style.display = 'none';
+        countdownElement.textContent = '';
+    }
+
+    gameState = {
+        board: board,
+
+        player: {
+            x: cellStartX + cellSizeX / 2.0,
+            y: cellStartY + cellSizeY / 2.0,
+            size: ConfigBoard.gameLoop.SIZE_player,
+            speed: ConfigBoard.gameLoop.SPEED_player
+        },
+
+        renderer: createRenderer(board),
+
+        previousTime: performance.now(),
+        lastFpsUpdateTime: performance.now(),
+        frameCounter: 0,
+        animationFrameId: 0,
+
+        fpsElement: fpsElement,
+        countdownElement: countdownElement,
+
+        onMazeCompleted: onMazeCompleted,
+
+        finishCountdown: {
+            isActive: false,
+            startedAt: 0,
+            durationMs: NEXT_MAZE_DELAY_MS
+        },
+
+        isChangingMaze: false
+    };
 
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
@@ -35,60 +138,7 @@ function _startGameLoop(board, onMazeCompleted = null) {
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
-    gameState.previousTime = performance.now();
-    gameState.lastFpsUpdateTime = performance.now();
-    gameState.frameCounter = 0;
-
     gameState.animationFrameId = requestAnimationFrame(gameLoop);
-}
-
-function createGameState(board, onMazeCompleted = null) {
-    const startBoardPosition = findTilePosition(board, BoardLegend.Start);
-
-    if (startBoardPosition === null) {
-        throw new Error('Nie znaleziono pola BoardLegend.Start na planszy.');
-    }
-
-    const startWorldPosition = getCellCenterPosition(
-        startBoardPosition.x,
-        startBoardPosition.y
-    );
-
-    const renderer = createRenderer(board);
-
-    return {
-        board: board,
-
-        player: {
-            x: startWorldPosition.x,
-            y: startWorldPosition.y,
-            size: ConfigBoard.gameLoop.SIZE_player,
-            speed: ConfigBoard.gameLoop.SPEED_player
-        },
-
-        renderer: renderer,
-
-        previousTime: 0,
-        lastFpsUpdateTime: 0,
-        frameCounter: 0,
-        animationFrameId: 0,
-
-        fpsElement: createFpsElement(),
-
-        // TODO: callback odpalany po wejściu w czerwony kafelek End.
-        onMazeCompleted: onMazeCompleted,
-
-        // TODO: stan 3-sekundowego licznika końca poziomu.
-        finishCountdown: {
-            isActive: false,
-            startedAt: 0,
-            durationMs: 3000
-        },
-
-        countdownElement: createCountdownElement(),
-
-        isChangingMaze: false
-    };
 }
 
 function gameLoop(currentTime) {
@@ -96,85 +146,168 @@ function gameLoop(currentTime) {
     gameState.previousTime = currentTime;
 
     if (!gameState.finishCountdown.isActive) {
-        updatePlayer(deltaTimeSeconds);
-        tryStartFinishCountdown(currentTime);
+        remainingGameTimeSeconds -= deltaTimeSeconds;
+        currentMazeElapsedSeconds += deltaTimeSeconds;
+        gameTime += deltaTimeSeconds * 1000.0;
+
+        if (remainingGameTimeSeconds <= 0) {
+            remainingGameTimeSeconds = 0;
+
+            updateGameHud();
+            finishGame();
+
+            return;
+        }
+
+        updateGameHud();
     }
 
-    updateFinishCountdown(currentTime);
+    if (!gameState.finishCountdown.isActive) {
+        const player = gameState.player;
+        let directionX = 0;
+        let directionY = 0;
+
+        if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) {
+            directionX--;
+        }
+
+        if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) {
+            directionX++;
+        }
+
+        if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) {
+            directionY--;
+        }
+
+        if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) {
+            directionY++;
+        }
+
+        if (directionX !== 0 || directionY !== 0) {
+            if (directionX !== 0 && directionY !== 0) {
+                const diagonalLength = Math.sqrt(directionX * directionX + directionY * directionY);
+
+                directionX = directionX / diagonalLength;
+                directionY = directionY / diagonalLength;
+            }
+
+            const moveDistance = player.speed * deltaTimeSeconds;
+            const nextX = player.x + directionX * moveDistance;
+            const nextY = player.y + directionY * moveDistance;
+
+            if (isPlayerPositionAllowed(nextX, nextY)) {
+                player.x = nextX;
+                player.y = nextY;
+            } else {
+                if (isPlayerPositionAllowed(nextX, player.y)) {
+                    player.x = nextX;
+                }
+
+                if (isPlayerPositionAllowed(player.x, nextY)) {
+                    player.y = nextY;
+                }
+            }
+        }
+
+        const playerColumn = getAxisIndexByWorldPosition(player.x, ConfigBoard.board.size_X);
+        const playerRow = getAxisIndexByWorldPosition(player.y, ConfigBoard.board.size_Y);
+
+        if (playerColumn !== -1 && playerRow !== -1) {
+            if (gameState.board[playerRow][playerColumn] === BoardLegend.End) {
+                gameState.finishCountdown.isActive = true;
+                gameState.finishCountdown.startedAt = currentTime;
+
+                pressedKeys.clear();
+
+                if (gameState.countdownElement !== null) {
+                    gameState.countdownElement.style.display = 'block';
+                    gameState.countdownElement.textContent = 'Nowy labirynt za: 3';
+                }
+
+                console.log('MAZE FINISHED');
+            }
+        }
+    }
+
+    if (gameState.finishCountdown.isActive) {
+        const elapsedTime = currentTime - gameState.finishCountdown.startedAt;
+        const remainingTime = gameState.finishCountdown.durationMs - elapsedTime;
+
+        if (remainingTime > 0) {
+            const seconds = Math.ceil(remainingTime / 1000.0);
+
+            if (gameState.countdownElement !== null) {
+                gameState.countdownElement.textContent = `Nowy labirynt za: ${seconds}`;
+            }
+        } else {
+            const mazeWasFinished = finishMaze();
+
+            if (mazeWasFinished) {
+                return;
+            }
+        }
+    }
 
     if (gameState.isChangingMaze) {
         return;
     }
 
-    renderGame();
-    updateFpsCounter(currentTime);
+    renderFrame();
+
+    gameState.frameCounter++;
+
+    const elapsedFpsTime = currentTime - gameState.lastFpsUpdateTime;
+
+    if (elapsedFpsTime >= 500) {
+        const fps = gameState.frameCounter * 1000.0 / elapsedFpsTime;
+
+        if (gameState.fpsElement !== null) {
+            gameState.fpsElement.textContent = `FPS: ${fps.toFixed(1)}`;
+        }
+
+        gameState.frameCounter = 0;
+        gameState.lastFpsUpdateTime = currentTime;
+    }
 
     gameState.animationFrameId = requestAnimationFrame(gameLoop);
 }
 
-function updatePlayer(deltaTimeSeconds) {
-    const movement = getMovementDirection();
-
-    if (movement.x === 0 && movement.y === 0) {
-        return;
+function finishMaze() {
+    if (gameState.isChangingMaze) {
+        return false;
     }
 
-    let directionX = movement.x;
-    let directionY = movement.y;
+    gameState.isChangingMaze = true;
+    pressedKeys.clear();
 
-    if (directionX !== 0 && directionY !== 0) {
-        const diagonalLength = Math.sqrt(directionX * directionX + directionY * directionY);
+    const mazeScore = calculateMazeScore(
+        [ConfigBoard.board.size_X, ConfigBoard.board.size_Y],
+        currentMazeElapsedSeconds
+    );
 
-        directionX = directionX / diagonalLength;
-        directionY = directionY / diagonalLength;
+    finishedMazes++;
+    totalScore += mazeScore;
+
+    if (mazeScore > bestScore) {
+        bestScore = mazeScore;
     }
 
-    const player = gameState.player;
+    remainingGameTimeSeconds += nextMazeTimeBonusSeconds;
+    nextMazeTimeBonusSeconds += NEXT_MAZE_TIME_BONUS_STEP_SECONDS;
 
-    const moveDistance = player.speed * deltaTimeSeconds;
+    currentMazeElapsedSeconds = 0;
 
-    const nextX = player.x + directionX * moveDistance;
-    const nextY = player.y + directionY * moveDistance;
+    updateGameHud();
 
-    // Najpierw próbujemy pełny ruch, również diagonalny.
-    if (isPlayerPositionAllowed(nextX, nextY)) {
-        player.x = nextX;
-        player.y = nextY;
-        return;
+    console.log(`MAZE SCORE: ${mazeScore}`);
+    console.log(`TOTAL SCORE: ${totalScore}`);
+    console.log(`NEXT TIME BONUS: ${nextMazeTimeBonusSeconds}`);
+
+    if (typeof gameState.onMazeCompleted === 'function') {
+        gameState.onMazeCompleted();
     }
 
-    // Jeżeli pełny ruch jest zablokowany, próbujemy osobno osie.
-    // To daje naturalny efekt ślizgania się po ścianie.
-    if (isPlayerPositionAllowed(nextX, player.y)) {
-        player.x = nextX;
-    }
-
-    if (isPlayerPositionAllowed(player.x, nextY)) {
-        player.y = nextY;
-    }
-}
-
-function getMovementDirection() {
-    let x = 0;
-    let y = 0;
-
-    if (pressedKeys.has('KeyA') || pressedKeys.has('ArrowLeft')) {
-        x--;
-    }
-
-    if (pressedKeys.has('KeyD') || pressedKeys.has('ArrowRight')) {
-        x++;
-    }
-
-    if (pressedKeys.has('KeyW') || pressedKeys.has('ArrowUp')) {
-        y--;
-    }
-
-    if (pressedKeys.has('KeyS') || pressedKeys.has('ArrowDown')) {
-        y++;
-    }
-
-    return { x, y };
+    return true;
 }
 
 function isPlayerPositionAllowed(playerX, playerY) {
@@ -217,7 +350,12 @@ function isPlayerPositionAllowed(playerX, playerY) {
         for (let column = leftColumn; column <= rightColumn; column++) {
             const tile = gameState.board[row][column];
 
-            if (!AllowedPlayerTiles[tile]) {
+            if (
+                tile !== BoardLegend.Start
+                && tile !== BoardLegend.End
+                && tile !== BoardLegend.PathDone
+                && tile !== BoardLegend.PathFinish
+            ) {
                 return false;
             }
         }
@@ -226,8 +364,24 @@ function isPlayerPositionAllowed(playerX, playerY) {
     return true;
 }
 
-function renderGame() {
+function renderFrame() {
     const renderer = gameState.renderer;
+    const player = gameState.player;
+
+    const boardWorldWidth = getAxisTotalSize(ConfigBoard.board.size_X);
+    const boardWorldHeight = getAxisTotalSize(ConfigBoard.board.size_Y);
+
+    const renderUnitWidth = 2.0 / boardWorldWidth;
+    const renderUnitHeight = 2.0 / boardWorldHeight;
+
+    const playerData = new Float32Array([
+        -1.0 + player.x * renderUnitWidth,
+        1.0 - player.y * renderUnitHeight,
+        player.size * renderUnitWidth,
+        player.size * renderUnitHeight
+    ]);
+
+    WebGPU.device.queue.writeBuffer(renderer.playerBuffer, 0, playerData);
 
     const commandEncoder = WebGPU.device.createCommandEncoder();
     const textureView = WebGPU.context.getCurrentTexture().createView();
@@ -260,8 +414,6 @@ function renderGame() {
         0
     );
 
-    updatePlayerBuffer(renderer.playerBuffer);
-
     renderPass.setPipeline(renderer.pipelinePlayer);
     renderPass.setBindGroup(0, renderer.playerBindGroup);
     renderPass.draw(Shapes.SHAPE_rectangle, 1, 0, 0);
@@ -277,7 +429,22 @@ function createRenderer(board) {
     const pipelineTiles = createPipelineTiles();
     const pipelinePlayer = createPipelinePlayer();
 
-    const boardBuffer = createBoardBuffer(board);
+    const size_X = ConfigBoard.board.size_X;
+    const size_Y = ConfigBoard.board.size_Y;
+    const flatBoard = new Uint32Array(size_X * size_Y);
+
+    for (let y = 0; y < size_Y; y++) {
+        for (let x = 0; x < size_X; x++) {
+            flatBoard[y * size_X + x] = board[y][x];
+        }
+    }
+
+    const boardBuffer = WebGPU.device.createBuffer({
+        size: flatBoard.byteLength,
+        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
+    });
+
+    WebGPU.device.queue.writeBuffer(boardBuffer, 0, flatBoard);
 
     const boardBindGroup = WebGPU.device.createBindGroup({
         layout: pipelineTiles.getBindGroupLayout(0),
@@ -309,13 +476,13 @@ function createRenderer(board) {
     });
 
     return {
-        pipelineBoard,
-        pipelineTiles,
-        pipelinePlayer,
-        boardBuffer,
-        boardBindGroup,
-        playerBuffer,
-        playerBindGroup
+        pipelineBoard: pipelineBoard,
+        pipelineTiles: pipelineTiles,
+        pipelinePlayer: pipelinePlayer,
+        boardBuffer: boardBuffer,
+        boardBindGroup: boardBindGroup,
+        playerBuffer: playerBuffer,
+        playerBindGroup: playerBindGroup
     };
 }
 
@@ -636,161 +803,60 @@ function createPipelinePlayer() {
     });
 }
 
-function createBoardBuffer(board) {
-    const sizeX = ConfigBoard.board.size_X;
-    const sizeY = ConfigBoard.board.size_Y;
-
-    const flatBoard = new Uint32Array(sizeX * sizeY);
-
-    for (let y = 0; y < sizeY; y++) {
-        for (let x = 0; x < sizeX; x++) {
-            flatBoard[y * sizeX + x] = board[y][x];
-        }
-    }
-
-    const boardBuffer = WebGPU.device.createBuffer({
-        size: flatBoard.byteLength,
-        usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST
-    });
-
-    WebGPU.device.queue.writeBuffer(boardBuffer, 0, flatBoard);
-
-    return boardBuffer;
-}
-
-function updatePlayerBuffer(playerBuffer) {
-    const player = gameState.player;
-
-    const boardWorldWidth = getAxisTotalSize(ConfigBoard.board.size_X);
-    const boardWorldHeight = getAxisTotalSize(ConfigBoard.board.size_Y);
-
-    const renderUnitWidth = 2.0 / boardWorldWidth;
-    const renderUnitHeight = 2.0 / boardWorldHeight;
-
-    const playerClipX = -1.0 + player.x * renderUnitWidth;
-    const playerClipY = 1.0 - player.y * renderUnitHeight;
-
-    const playerClipWidth = player.size * renderUnitWidth;
-    const playerClipHeight = player.size * renderUnitHeight;
-
-    const playerData = new Float32Array([
-        playerClipX,
-        playerClipY,
-        playerClipWidth,
-        playerClipHeight
-    ]);
-
-    WebGPU.device.queue.writeBuffer(playerBuffer, 0, playerData);
-}
-
-function findTilePosition(board, tileType) {
-    const sizeX = ConfigBoard.board.size_X;
-    const sizeY = ConfigBoard.board.size_Y;
-
-    for (let y = 0; y < sizeY; y++) {
-        for (let x = 0; x < sizeX; x++) {
-            if (board[y][x] === tileType) {
-                return { x, y };
-            }
-        }
-    }
-
-    return null;
-}
-
-function getCellCenterPosition(column, row) {
-    const cellStartX = getAxisPositionBefore(column, ConfigBoard.board.size_X);
-    const cellStartY = getAxisPositionBefore(row, ConfigBoard.board.size_Y);
-
-    const cellSizeX = getAxisCellSize(column, ConfigBoard.board.size_X);
-    const cellSizeY = getAxisCellSize(row, ConfigBoard.board.size_Y);
-
-    return {
-        x: cellStartX + cellSizeX / 2.0,
-        y: cellStartY + cellSizeY / 2.0
-    };
-}
-
 function getAxisCellSize(index, axisSize) {
     if (index === 0 || index === axisSize - 1) {
         return ConfigBoard.gameLoop.SIZE_field;
     }
+
     if (index % 2 === 0) {
         return ConfigBoard.gameLoop.SIZE_wall_joint;
     }
+
     return ConfigBoard.gameLoop.SIZE_field;
 }
 
 function getAxisPositionBefore(index, axisSize) {
     let position = 0.0;
+
     for (let i = 0; i < index; i++) {
         position += getAxisCellSize(i, axisSize);
     }
+
     return position;
 }
 
 function getAxisTotalSize(axisSize) {
     let totalSize = 0.0;
+
     for (let i = 0; i < axisSize; i++) {
         totalSize += getAxisCellSize(i, axisSize);
     }
+
     return totalSize;
 }
 
 function getAxisIndexByWorldPosition(position, axisSize) {
     let currentStart = 0.0;
+
     for (let i = 0; i < axisSize; i++) {
         const currentSize = getAxisCellSize(i, axisSize);
         const currentEnd = currentStart + currentSize;
+
         if (position >= currentStart && position < currentEnd) {
             return i;
         }
+
         currentStart = currentEnd;
     }
+
     return -1;
-}
-
-function createFpsElement() {
-    let fpsElement = document.querySelector('[data-game-fps]');
-    if (fpsElement !== null) {
-        return fpsElement;
-    }
-    const gameSection = document.querySelector('.section--game') ?? document.body;
-    fpsElement = document.createElement('div');
-    fpsElement.dataset.gameFps = 'true';
-    fpsElement.textContent = 'FPS: 0';
-    fpsElement.style.position = 'fixed';
-    fpsElement.style.left = '16px';
-    fpsElement.style.top = '16px';
-    fpsElement.style.zIndex = '9999';
-    fpsElement.style.padding = '6px 10px';
-    fpsElement.style.border = '1px solid #58a6ff';
-    fpsElement.style.borderRadius = '6px';
-    fpsElement.style.background = 'rgba(13, 17, 23, 0.85)';
-    fpsElement.style.color = '#f0f6fc';
-    fpsElement.style.fontFamily = 'monospace';
-    fpsElement.style.fontSize = '14px';
-    fpsElement.style.pointerEvents = 'none';
-    gameSection.appendChild(fpsElement);
-    return fpsElement;
-}
-
-function updateFpsCounter(currentTime) {
-    gameState.frameCounter++;
-    const elapsedMilliseconds = currentTime - gameState.lastFpsUpdateTime;
-    if (elapsedMilliseconds < 500) {
-        return;
-    }
-    const fps = gameState.frameCounter * 1000.0 / elapsedMilliseconds;
-    gameState.fpsElement.textContent = `FPS: ${fps.toFixed(1)}`;
-    gameState.frameCounter = 0;
-    gameState.lastFpsUpdateTime = currentTime;
 }
 
 function onKeyDown(event) {
     if (!isMovementKey(event.code)) {
         return;
     }
+
     event.preventDefault();
     pressedKeys.add(event.code);
 }
@@ -799,136 +865,167 @@ function onKeyUp(event) {
     if (!isMovementKey(event.code)) {
         return;
     }
+
     event.preventDefault();
     pressedKeys.delete(event.code);
 }
 
-function isMovementKey(code) {
-    return (
-        code === 'KeyW'
-        || code === 'KeyA'
-        || code === 'KeyS'
-        || code === 'KeyD'
-        || code === 'ArrowUp'
-        || code === 'ArrowLeft'
-        || code === 'ArrowDown'
-        || code === 'ArrowRight'
-    );
+function isMovementKey(key) {
+    switch (key) {
+        case 'KeyW':
+        case 'KeyA':
+        case 'KeyS':
+        case 'KeyD':
+        case 'ArrowUp':
+        case 'ArrowLeft':
+        case 'ArrowDown':
+        case 'ArrowRight':
+            return true;
+    }
+
+    return false;
 }
 
+function resetGameStats() {
+    currentMazeSize = '0 × 0';
 
+    gameTime = 0;
+    remainingGameTimeSeconds = START_GAME_TIME_SECONDS;
+    currentMazeElapsedSeconds = 0;
 
+    finishedMazes = 0;
+    biggestSize = [0, 0];
 
+    totalScore = 0;
+    bestScore = 0;
 
-function createCountdownElement() {
-    let countdownElement = document.querySelector('[data-game-countdown]');
+    nextMazeTimeBonusSeconds = FIRST_MAZE_TIME_BONUS_SECONDS;
 
-    if (countdownElement !== null) {
-        countdownElement.style.display = 'none';
-        return countdownElement;
-    }
-
-    const gameSection = document.querySelector('.section--game') ?? document.body;
-
-    countdownElement = document.createElement('div');
-    countdownElement.dataset.gameCountdown = 'true';
-    countdownElement.textContent = 'Nowy labirynt za: 3';
-
-    countdownElement.style.position = 'fixed';
-    countdownElement.style.left = '50%';
-    countdownElement.style.top = '16px';
-    countdownElement.style.transform = 'translateX(-50%)';
-    countdownElement.style.zIndex = '9999';
-    countdownElement.style.padding = '10px 16px';
-    countdownElement.style.border = '1px solid #f23333';
-    countdownElement.style.borderRadius = '8px';
-    countdownElement.style.background = 'rgba(13, 17, 23, 0.9)';
-    countdownElement.style.color = '#f0f6fc';
-    countdownElement.style.fontFamily = 'monospace';
-    countdownElement.style.fontSize = '18px';
-    countdownElement.style.pointerEvents = 'none';
-    countdownElement.style.display = 'none';
-
-    gameSection.appendChild(countdownElement);
-
-    return countdownElement;
+    updateGameHud();
 }
 
-function tryStartFinishCountdown(currentTime) {
-    if (gameState.finishCountdown.isActive) {
-        return;
+function calculateMazeScore(size, timeInSeconds) {
+    const countedTimeInSeconds = Math.ceil(timeInSeconds);
+
+    let score = size[0] + size[1] - countedTimeInSeconds;
+
+    if (score < 0) {
+        score = 0;
     }
 
-    if (!isPlayerOnTile(BoardLegend.End)) {
-        return;
+    return score;
+}
+
+function updateGameHud() {
+    const gameTimerElement = document.querySelector('#gameTimer');
+    const mazeTotalScoreElement = document.querySelector('#mazeTotalScore');
+    const mazeBestScoreElement = document.querySelector('#mazeBestScore');
+    const mazeFinishedCounterElement = document.querySelector('#mazeFinishedCounter');
+    const mazeSizeCounterElement = document.querySelector('#mazeSizeCounter');
+
+    if (gameTimerElement !== null) {
+        gameTimerElement.textContent = formatGameTime(remainingGameTimeSeconds);
     }
 
-    gameState.finishCountdown.isActive = true;
-    gameState.finishCountdown.startedAt = currentTime;
+    if (mazeTotalScoreElement !== null) {
+        mazeTotalScoreElement.textContent = totalScore;
+    }
+
+    if (mazeBestScoreElement !== null) {
+        mazeBestScoreElement.textContent = bestScore;
+    }
+
+    if (mazeFinishedCounterElement !== null) {
+        mazeFinishedCounterElement.textContent = finishedMazes;
+    }
+
+    if (mazeSizeCounterElement !== null) {
+        mazeSizeCounterElement.textContent = currentMazeSize;
+    }
+}
+
+function formatGameTime(timeInSeconds) {
+    if (timeInSeconds < 0) {
+        timeInSeconds = 0;
+    }
+
+    let totalCentiseconds = Math.ceil(timeInSeconds * 100.0);
+
+    const minutes = Math.floor(totalCentiseconds / 6000);
+    totalCentiseconds = totalCentiseconds - minutes * 6000;
+
+    const seconds = Math.floor(totalCentiseconds / 100);
+    const centiseconds = totalCentiseconds - seconds * 100;
+
+    let minutesText = `${minutes}`;
+    let secondsText = `${seconds}`;
+    let centisecondsText = `${centiseconds}`;
+
+    if (minutes < 10) {
+        minutesText = `0${minutesText}`;
+    }
+
+    if (seconds < 10) {
+        secondsText = `0${secondsText}`;
+    }
+
+    if (centiseconds < 10) {
+        centisecondsText = `0${centisecondsText}`;
+    }
+
+    return `${minutesText}:${secondsText}:${centisecondsText}`;
+}
+
+function finishGame() {
+    isGameRunning = false;
 
     pressedKeys.clear();
 
-    gameState.countdownElement.style.display = 'block';
-    gameState.countdownElement.textContent = 'Nowy labirynt za: 3';
+    window.removeEventListener('keydown', onKeyDown);
+    window.removeEventListener('keyup', onKeyUp);
 
-    console.log('MAZE FINISHED');
+    if (gameState !== null && gameState.animationFrameId !== 0) {
+        cancelAnimationFrame(gameState.animationFrameId);
+        gameState.animationFrameId = 0;
+    }
+
+    addMazeRun();
+
+    console.log('GAME FINISHED');
 }
 
-function updateFinishCountdown(currentTime) {
-    if (!gameState.finishCountdown.isActive) {
+async function addMazeRun() {
+    const mazeRunData = {
+        timeMilliseconds: Math.round(gameTime),
+        completedMazes: finishedMazes,
+        biggestSize: biggestSize,
+        bestScore: bestScore,
+        totalScore: totalScore
+    };
+
+    console.log('SEND MAZE RUN DATA:', mazeRunData);
+
+    const response = await fetch('/game/save-maze-run', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(mazeRunData)
+    });
+
+    const responseText = await response.text();
+
+    console.log('SAVE MAZE RUN STATUS:', response.status);
+    console.log('SAVE MAZE RUN RESPONSE:', responseText);
+
+    if (!response.ok) {
+        console.error('Nie udało się zapisać wyniku gry.');
         return;
     }
 
-    const elapsedTime = currentTime - gameState.finishCountdown.startedAt;
-    const remainingTime = gameState.finishCountdown.durationMs - elapsedTime;
+    const startButton = document.querySelector('#btn-initBoard');
 
-    if (remainingTime > 0) {
-        const seconds = Math.ceil(remainingTime / 1000.0);
-        gameState.countdownElement.textContent = `Nowy labirynt za: ${seconds}`;
-        return;
+    if (startButton !== null) {
+        startButton.style.display = 'block';
     }
-
-    finishMaze();
-}
-
-function finishMaze() {
-    if (gameState.isChangingMaze) {
-        return;
-    }
-
-    gameState.isChangingMaze = true;
-    gameState.countdownElement.textContent = 'Generuję większy labirynt...';
-
-    pressedKeys.clear();
-
-    const onMazeCompleted = gameState.onMazeCompleted;
-
-    if (typeof onMazeCompleted === 'function') {
-        setTimeout(() => {
-            onMazeCompleted();
-        }, 0);
-    }
-}
-
-function isPlayerOnTile(tileType) {
-    const player = gameState.player;
-
-    const column = getAxisIndexByWorldPosition(
-        player.x,
-        ConfigBoard.board.size_X
-    );
-
-    const row = getAxisIndexByWorldPosition(
-        player.y,
-        ConfigBoard.board.size_Y
-    );
-
-    if (
-        column === -1
-        || row === -1
-    ) {
-        return false;
-    }
-
-    return gameState.board[row][column] === tileType;
 }

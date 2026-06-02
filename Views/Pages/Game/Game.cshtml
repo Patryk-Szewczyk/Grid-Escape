@@ -1,15 +1,57 @@
-﻿@{
-	ViewData["Title"] = "Game";
+﻿@using ServiceUsers= Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount
+
+@{
+    ViewData["Title"] = "Game";
+    ModelEntitiesUserAccount.UserAccount? loggedUser = ServiceUsers.loggedUser;
 }
 
 <section class="section section--game">
-	<canvas class="canvas"></canvas>
-	<button class="btn-initBoard">Generate board</button>
-	<a href="/page/menu">Wróć</a>
+    <div class="game-page">
+        <div class="game-hud">
+            <div class="game-stat">
+                <span class="game-stat__label">Czas gry:</span>
+                <strong class="game-stat__value" id="gameTimer">00:00.00</strong>
+            </div>
+            <div class="game-stat">
+                <span class="game-stat__label">Całkowity wynik:</span>
+                <strong class="game-stat__value" id="mazeTotalScore">0</strong>
+            </div>
+            <div class="game-stat">
+                <span class="game-stat__label">Najlepszy wynik:</span>
+                <strong class="game-stat__value" id="mazeBestScore">0</strong>
+            </div>
+            <div class="game-stat">
+                <span class="game-stat__label">Ukończone labirynty</span>
+                <strong class="game-stat__value" id="mazeFinishedCounter">0</strong>
+            </div>
+            <div class="game-stat">
+                <span class="game-stat__label">Aktualny rozmiar</span>
+                <strong class="game-stat__value" id="mazeSizeCounter">0 × 0</strong>
+            </div>
+        </div>
+        <div class="game-layout">
+            <div class="game-board-card">
+                <div class="game-board">
+					<canvas class="game-board__canvas canvas" width="600" height="600"></canvas>
+                </div>
+                <div class="game-actions">
+                    <button id="btn-initBoard" class="game-actions__button button--form-1 btn-initBoard">
+                        Start
+                    </button>
+                    <a class="game-actions__button button--form-2" href="/page/menu">
+                        Opuść grę
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 
+<div class="data-game-fps"></div>
+<div class="data-game-countdown"></div>
+
 @section Scripts {
-	<script type="module" src="/script/page/game.js"></script>
-	<script type="module" src="/script/page/prepare-board.js"></script>
-	<script type="module" src="/script/page/game-loop.js"></script>
+    <script type="module" src="/script/page/game.js"></script>
+    <script type="module" src="/script/page/prepare-board.js"></script>
+    <script type="module" src="/script/page/game-loop.js"></script>
 }

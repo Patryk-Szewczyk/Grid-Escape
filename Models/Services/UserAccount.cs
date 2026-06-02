@@ -6,8 +6,8 @@ using System.Text.Json;
 
 namespace Grid_Escape.Models {
     public class ModelServicesUserAccount {
-        public static class UserAccount {
-            private static List<User>? UsersList = null;
+        public static class ServiceUserAccount {
+            public static List<User>? UsersList = null;
             public static User? loggedUser = null;
             public static readonly string usersJsonPath = Path.Combine(
                 Directory.GetCurrentDirectory(),
@@ -158,45 +158,6 @@ namespace Grid_Escape.Models {
                 SaveUsersToJson(users);
                 return true;
             }
-            // public static bool AddCompleteMaze(int userId) {
-            //     User? user = FindUserById(userId);
-            //     if (user == null || UsersList == null) {
-            //         return false;
-            //     }
-            //     user.CompletedMazes++;
-            //     SaveUsersToJson(UsersList);
-            //     return true;
-            // }
-            // public static bool UpdateTotalPlayTime(int userId, long timeMilliseconds) {
-            //     User? user = FindUserById(userId);
-            //     if (user == null || UsersList == null) {
-            //         return false;
-            //     }
-            //     user.TotalPlayTimeMilliseconds += timeMilliseconds;
-            //     SaveUsersToJson(UsersList);
-            //     return true;
-            // }
-        //     public static bool AddRankingPoints(int userId, int[] mazeSize, long timeMilliseconds) {
-        //         User? user = FindUserById(userId);
-        //         if (user == null || UsersList == null) {
-        //             return false;
-        //         }
-        //         int width = mazeSize[0];
-        //         int height = mazeSize[1];
-        //         int cellCount = width * height;
-        //         long expectedTimeMilliseconds = cellCount * 250L;
-        //         int basePoints = cellCount;
-        //         int speedBonus;
-        //         if (timeMilliseconds <= expectedTimeMilliseconds) {
-        //             speedBonus = cellCount;
-        //         }
-        //         else {
-        //             speedBonus = (int)Math.Max(1, cellCount * expectedTimeMilliseconds / timeMilliseconds);
-        //         }
-        //         user.TotalRankingScore += basePoints + speedBonus;
-        //         SaveUsersToJson(UsersList);
-        //         return true;
-        //     }
         }
     }
 }

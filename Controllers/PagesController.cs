@@ -1,7 +1,8 @@
 ﻿using Grid_Escape.Models;
 using Microsoft.AspNetCore.Mvc;
 using UserAccount = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
-using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.UserAccount;
+using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
+using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -85,7 +86,7 @@ namespace Grid_Escape.Controllers {
                 return View("~/Views/Pages/Login/Login.cshtml");
             }
             UserAccountServices.loggedUser = user;
-            // ModelConsole.ConsoleWriteList(new List<User> {user});
+            ModelConsole.ConsoleWriteList(new List<UserAccount> {user});
             return Redirect("/page/menu");
         }
 
@@ -94,6 +95,35 @@ namespace Grid_Escape.Controllers {
             UserAccountServices.loggedUser = null;
             // ModelConsole.ConsoleWriteList(new List<User> {Users.loggedUser});
             return Redirect("/page/login");
+        }
+    }
+
+    [Route("game")]
+    public class GameController : Controller {
+        [HttpPost("save-maze-run")]
+        public IActionResult SaveMazeRun([FromBody] MazeRun mazeRun) {
+            if (mazeRun == null) {
+                Console.WriteLine("MazeRun == null");
+                return BadRequest(new {
+                    success = false,
+                    message = "Nie odebrano danych MazeRun."
+                });
+            }
+
+            Console.WriteLine("SaveMazeRun");
+            Console.WriteLine($"Time: {mazeRun.TimeMilliseconds}");
+            Console.WriteLine($"Completed mazes: {mazeRun.CompletedMazes}");
+            Console.WriteLine($"Best score: {mazeRun.BestScore}");
+            Console.WriteLine($"Total score: {mazeRun.TotalScore}");
+
+            if (mazeRun.BiggestSize != null) {
+                Console.WriteLine($"Biggest size: {mazeRun.BiggestSize[0]} x {mazeRun.BiggestSize[1]}");
+            }
+
+            return Ok(new {
+                success = true,
+                message = "MazeRun zapisany poprawnie."
+            });
         }
     }
 }
