@@ -17,18 +17,18 @@ function startGameAfterButtonClick(event) {
     ConfigBoard.board.size_X = START_SIZE_X;
     ConfigBoard.board.size_Y = START_SIZE_Y;
     event.target.style.display = 'none';
-    startCurrentMaze();
+    startCurrentMaze(true);
 }
 
-function startCurrentMaze() {
+function startCurrentMaze(shouldResetStats) {
     let board = generateMazeBoard();
     WebGPU.isWebGPU();
-    GameLoop.start(board, startNextMazeAfterFinish);
+    GameLoop.start(board, startNextMazeAfterFinish, shouldResetStats);
 }
 
 function startNextMazeAfterFinish() {
     increaseMazeSize();
-    startCurrentMaze();
+    startCurrentMaze(false);
 }
 
 function generateMazeBoard() {
@@ -42,6 +42,7 @@ function generateMazeBoard() {
     board = PrepareBoard.setPath(board, data[1]);
     board = PrepareBoard.setOffshoots(board);
     // console.log('path generation FINISH');
+
     return board;
 }
 

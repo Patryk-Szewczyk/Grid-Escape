@@ -5,6 +5,8 @@ using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.ServiceU
 using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 using MazeRunServices = Grid_Escape.Models.ModelServicesMazeRun.ServiceMazeRun;
 using ServiceUserRankingStats = Grid_Escape.Models.ModelServicesUserRankingStats.ServiceUserRankingStats;
+using UserRankingStats = Grid_Escape.Models.ModelEntitiesUserRankingStats.UserRankingStats;
+using ServiceUserAccount = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -15,7 +17,7 @@ namespace Grid_Escape.Controllers {
         }
 
         [HttpGet("login")]
-        public IActionResult Users() {
+        public IActionResult Login() {
             return View("~/Views/Pages/Login/Login.cshtml");
         }
         
@@ -26,31 +28,61 @@ namespace Grid_Escape.Controllers {
 
         [HttpGet("profile")]
         public IActionResult Profile() {
-            return View("~/Views/Pages/Profile/Profile.cshtml");
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
+
+            List<MazeRun>? mazeRuns = MazeRunServices.GetAllMazeRunsFromJson()?.ToList();
+            if (mazeRuns == null) {
+                mazeRuns = new List<MazeRun>();
+            }
+
+            return View("~/Views/Pages/Profile/Profile.cshtml", mazeRuns);
         }
 
         [HttpGet("game")]
         public IActionResult Game() {
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
             return View("~/Views/Pages/Game/Game.cshtml");
         }
 
         [HttpGet("menu")]
         public IActionResult Menu() {
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
             return View("~/Views/Pages/Menu/Menu.cshtml");
         }
 
         [HttpGet("instruction")]
         public IActionResult Options() {
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
             return View("~/Views/Pages/Instruction/Instruction.cshtml");
         }
 
         [HttpGet("ranking")]
         public IActionResult Ranking() {
-            return View("~/Views/Pages/Ranking/Ranking.cshtml");
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
+
+            List<UserRankingStats>? usersRankingStats = ServiceUserRankingStats.GetAllUsersRankingStatsFromJson()?.ToList();
+            if (usersRankingStats == null) {
+                usersRankingStats = new List<UserRankingStats>();
+            }
+
+            return View("~/Views/Pages/Ranking/Ranking.cshtml", usersRankingStats);
         }
 
         [HttpGet("credits")]
         public IActionResult Credits() {
+            if (ServiceUserAccount.loggedUser == null) {
+                return Redirect("/page/login");
+            }
             return View("~/Views/Pages/Credits/Credits.cshtml");
         }
     }

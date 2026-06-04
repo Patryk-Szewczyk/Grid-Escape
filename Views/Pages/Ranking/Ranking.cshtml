@@ -1,4 +1,7 @@
-﻿@{
+﻿@model List<Grid_Escape.Models.ModelEntitiesUserRankingStats.UserRankingStats>
+@using ServiceUserAccount = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
+
+@{
     ViewData["Title"] = "Ranking";
 }
 
@@ -14,7 +17,7 @@
             <button class="button--form-2 ranking-card__sort-button"
                 type="button"
                 data-sort-type="name">
-                Nazwa
+                Nazwa użytkownika
             </button>
             <button class="button--form-2 ranking-card__sort-button"
                 type="button"
@@ -33,6 +36,11 @@
             </button>
             <button class="button--form-2 ranking-card__sort-button"
                 type="button"
+                data-sort-type="biggest-size">
+                Największy labirynt
+            </button>
+            <button class="button--form-2 ranking-card__sort-button"
+                type="button"
                 data-sort-type="total-time">
                 Całkowity czas gry
             </button>
@@ -42,127 +50,52 @@
                 <thead class="ranking-card__table-head">
                     <tr class="ranking-card__table-row">
                         <th class="ranking-card__table-header">Nr</th>
-                        <th class="ranking-card__table-header">Nazwa</th>
+                        <th class="ranking-card__table-header">Nazwa użytkownika</th>
                         <th class="ranking-card__table-header">Zakończone labirynty</th>
                         <th class="ranking-card__table-header">Całkowity wynik</th>
                         <th class="ranking-card__table-header">Najlepszy wynik</th>
+                        <th class="ranking-card__table-header">Największy labirynt</th>
                         <th class="ranking-card__table-header">Całkowity czas gry</th>
                     </tr>
                 </thead>
                 <tbody class="ranking-card__table-body" id="rankingTableBody">
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td> <!--określienie miejsca automatycznie po posortowaniu wg danego kryterium -->
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 1</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">12</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">32897</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">32897</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">4350000</td> <!--zamiana milisekund w js automatycznie przed wypisaniem danych-->
-                    </tr>
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 4</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">32</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">32323</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">3434</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">5343</td>
-                    </tr>
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 2</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">878</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">7857</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">575577</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">2337824678</td>
-                    </tr>
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 10</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">5</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">1200</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">900</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">65000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 3</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">44</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">785700</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">65000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">987654321</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 7</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">0</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">0</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">0</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">0</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 12</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">878</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">999999</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">575577</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">1234567890</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 5</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">99</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">45000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">45000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">3600000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 6</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">99</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">46000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">44000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">3599000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 8</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">1</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">9999999</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">9999999</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">86400000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Gracz 9</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">250</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">150000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">3000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">15000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Alfa Tester</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">17</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">17000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">12000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">7200000</td>
-                    </tr>
-
-                    <tr class="ranking-card__table-row">
-                        <td class="ranking-card__table-cell ranking-card__table-cell--nr"></td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--name">Beta Tester</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">17</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-score">18000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--best-score">11000</td>
-                        <td class="ranking-card__table-cell ranking-card__table-cell--total-time">7100000</td>
-                    </tr>
+                    @for (int i = 0; i < Model.Count; i++) {
+                        long totalSeconds = Model[i].TotalPlayTimeMilliseconds / 1000;
+                        long hours = totalSeconds / 3600;
+                        long minutes = (totalSeconds % 3600) / 60;
+                        long seconds = totalSeconds % 60;
+                        string formattedHours = hours.ToString("D2");
+                        string formattedMinutes = minutes.ToString("D2");
+                        string formattedSeconds = seconds.ToString("D2");
+                        string formattedTime = formattedHours + ":" + formattedMinutes + ":" + formattedSeconds;
+                        string biggestSizeText = "-";
+                        if (Model[i].BiggestSize != null && Model[i].BiggestSize.Length == 2) {
+                            biggestSizeText = Model[i].BiggestSize[0] + "x" + Model[i].BiggestSize[1];
+                        }
+                        <tr class="ranking-card__table-row">
+                            <td class="ranking-card__table-cell ranking-card__table-cell--nr">
+                                @(i + 1) <!--określienie miejsca automatycznie po posortowaniu wg danego kryterium -->
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--name">
+                                @ServiceUserAccount.GetUserName(Model[i].UserAccountId)
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--finished-mazes">
+                                @Model[i].CompletedMazes
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--total-score">
+                                @Model[i].BestMazeRunScore
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--best-score">
+                                @Model[i].BestMazeSingleScore
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--biggest-size">
+                                @biggestSizeText
+                            </td>
+                            <td class="ranking-card__table-cell ranking-card__table-cell--total-time">
+                                @formattedTime
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>

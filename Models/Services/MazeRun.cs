@@ -31,12 +31,12 @@ namespace Grid_Escape.Models {
                 SaveMazeRunToJson(MazeRunsList);
                 return mazeRun;
             }
-            public static IReadOnlyList<MazeRun>? GetAllMazeRuns() {  
-                if (MazeRunsList == null) {
-                    return null;
-                }
-                return MazeRunsList.AsReadOnly();
-            }
+            // public static IReadOnlyList<MazeRun>? GetAllMazeRuns() {  
+            //     if (MazeRunsList == null) {
+            //         return null;
+            //     }
+            //     return MazeRunsList.AsReadOnly();
+            // }
             public static IReadOnlyList<MazeRun> GetAllMazeRunsFromJson() {
                 ModelFile.EnsureJsonFileExists(mazeRunsJsonPath);
                 string json = File.ReadAllText(mazeRunsJsonPath);

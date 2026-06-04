@@ -19,6 +19,11 @@ namespace Grid_Escape.Controllers {
             return ReturnPhysicalFile("Pages", "Ranking", "ranking.js");
         }
 
+        [HttpGet("page/profile.js")]
+        public IActionResult Profile() {
+            return ReturnPhysicalFile("Pages", "Profile", "profile.js");
+        }
+
         [HttpGet("page/game.js")]
         public IActionResult Game() {
             return ReturnPhysicalFile("Pages", "Game", "game.js");
@@ -81,7 +86,7 @@ namespace Grid_Escape.Controllers {
             return PhysicalFile(fullPath,"text/javascript");
         }
         [HttpGet("test-leak.js")]
-        public IActionResult TestWyciek() {
+        public IActionResult TestLeak() {
             return ReturnPhysicalFile(".", "appsettings.json");
         }
         //http://localhost:5109/scripts/test-leak

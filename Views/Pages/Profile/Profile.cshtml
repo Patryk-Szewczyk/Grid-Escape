@@ -1,16 +1,121 @@
-@using ServiceUsers= Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount
+@using ServiceUsers = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
+@using UserAccountEntity = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
+@using MazeRunEntity = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 
 @{
     ViewData["Title"] = "Profile";
-    ModelEntitiesUserAccount.UserAccount? loggedUser = ServiceUsers.loggedUser;
 }
 
 <section class="section section--profile">
     <div class="profile-card">
-        <img class="logo--1" src="/css/images/ahns.png" />
-        <nav class="profile-navigation">
-			<h1 class="tittle--form-1">@loggedUser?.Name</h1>
-			<a class="button--form-2" href="/page/menu">Wróć</a>
-        </nav>
+        <div class="profile-card__header">
+            <img class="logo--1 profile-card__logo" src="/css/images/ahns.png" alt="Logo" />
+            <div class="tittle--form-1 profile-card__title">
+                @ServiceUsers.loggedUser.Name
+            </div>
+            <div class="profile-card__subtitle">
+                Historia potyczek użytkownika: czasy gry, wyniki, ukończone labirynty oraz największe rozmiary map.
+            </div>
+        </div>
+        <div class="profile-card__sort-panel">
+            <button class="button--form-2 profile-card__sort-button"
+                type="button"
+                data-sort-type="time-milliseconds">
+                Czas gry
+            </button>
+            <button class="button--form-2 profile-card__sort-button"
+                type="button"
+                data-sort-type="completed-mazes">
+                Zakończone labirynty
+            </button>
+            <button class="button--form-2 profile-card__sort-button"
+                type="button"
+                data-sort-type="biggest-size">
+                Największy labirynt
+            </button>
+            <button class="button--form-2 profile-card__sort-button"
+                type="button"
+                data-sort-type="best-score">
+                Najlepszy wynik
+            </button>
+            <button class="button--form-2 profile-card__sort-button"
+                type="button"
+                data-sort-type="total-score">
+                Całkowity wynik
+            </button>
+        </div>
+        <div class="profile-card__table-wrapper">
+            <table class="profile-card__table">
+                <thead class="profile-card__table-head">
+                    <tr class="profile-card__table-row">
+                        <th class="profile-card__table-header">Nr</th>
+                        <th class="profile-card__table-header">Czas gry</th>
+                        <th class="profile-card__table-header">Zakończone labirynty</th>
+                        <th class="profile-card__table-header">Największy labirynt</th>
+                        <th class="profile-card__table-header">Najlepszy wynik</th>
+                        <th class="profile-card__table-header">Całkowity wynik</th>
+                    </tr>
+                </thead>
+                <tbody class="profile-card__table-body" id="profileTableBody">
+                    @if (Model == null || Model.Count == 0) {
+                        <tr class="profile-card__table-row">
+                            <td class="profile-card__table-cell profile-card__table-cell--empty" colspan="8">
+                                Ten użytkownik nie ma jeszcze zapisanych potyczek.
+                            </td>
+                        </tr>
+                    } else {
+                        @for (int i = 0; i < Model.Count; i++) {
+                            long totalSeconds = Model[i].TimeMilliseconds / 1000;
+                            long hours = totalSeconds / 3600;
+                            long minutes = (totalSeconds % 3600) / 60;
+                            long seconds = totalSeconds % 60;
+                            string formattedHours = hours.ToString("D2");
+                            string formattedMinutes = minutes.ToString("D2");
+                            string formattedSeconds = seconds.ToString("D2");
+                            string formattedTime = formattedHours + ":" + formattedMinutes + ":" + formattedSeconds;
+                            string biggestSizeText = "-";
+                            long biggestSizeSortValue = 0;
+                            if (Model[i].BiggestSize != null && Model[i].BiggestSize.Length == 2) {
+                                biggestSizeText = Model[i].BiggestSize[0] + "x" + Model[i].BiggestSize[1];
+                                biggestSizeSortValue = Model[i].BiggestSize[0] * Model[i].BiggestSize[1];
+                            }
+                            <tr class="profile-card__table-row">
+                                <td class="profile-card__table-cell profile-card__table-cell--nr">
+                                    @(i + 1)
+                                </td>
+                                <td class="profile-card__table-cell profile-card__table-cell--time-milliseconds"
+                                    data-sort-value="@Model[i].TimeMilliseconds">
+                                    @formattedTime
+                                </td>
+                                <td class="profile-card__table-cell profile-card__table-cell--completed-mazes"
+                                    data-sort-value="@Model[i].CompletedMazes">
+                                    @Model[i].CompletedMazes
+                                </td>
+                                <td class="profile-card__table-cell profile-card__table-cell--biggest-size"
+                                    data-sort-value="@biggestSizeSortValue">
+                                    @biggestSizeText
+                                </td>
+                                <td class="profile-card__table-cell profile-card__table-cell--best-score"
+                                    data-sort-value="@Model[i].BestScore">
+                                    @Model[i].BestScore
+                                </td>
+                                <td class="profile-card__table-cell profile-card__table-cell--total-score"
+                                    data-sort-value="@Model[i].TotalScore">
+                                    @Model[i].TotalScore
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="profile-card__actions">
+            <a class="button--form-2 profile-card__back-button" href="/page/menu">Wróć</a>
+            <button class="button--form-3 profile-card__delete-button" id="btn-delete-account" type="button">Usuń konto</button>
+        </div>
     </div>
 </section>
+
+@section Scripts {
+    <script type="module" src="/script/page/profile.js"></script>
+}

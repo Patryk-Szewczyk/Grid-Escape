@@ -27,6 +27,13 @@ namespace Grid_Escape.Models {
                 }
                 return null;
             }
+            public static string GetUserName(int userId) {
+                User? user = FindUserById(userId);
+                if (user == null) {
+                    return "";
+                }
+                return user.Name;
+            }
             public static (User?, bool[]) RegisterUser(string name, string email, string password) {
                 if (UsersList == null) {
                     UsersList = GetAllUsersFromJson().ToList();
@@ -59,7 +66,7 @@ namespace Grid_Escape.Models {
                     return (null, [isEmptyName, isEmptyEmail, isEmptyPassword, isTheSameName, isTheSameEmail]);
                 }
                 User user = new User {
-                    Id = (UsersList.Count == 0) ? 1 : UsersList.Count + 1,
+                    Id = setNewUserId(),
                     Name = name.Trim(),
                     Email = email.Trim(),
                     Password = password,
@@ -98,32 +105,26 @@ namespace Grid_Escape.Models {
                 }
                 return (user, [isEmptyEmail, isEmptyPassword, isIncorrectLogin]);
             }
-            // Dopiero po przejściu labiryntu
-            // public static MazeRun? CreateMazeRun(int userId, int[] size, long timeMilliseconds, int score, byte[][] map) {
+            // public static IReadOnlyList<User>? GetAllUsers() {
             //     if (UsersList == null) {
             //         return null;
             //     }
-            //     User? user = FindUserById(userId);
-            //     if (user == null) {
-            //         return null;
-            //     }
-            //     int mazeRunsCount = user.MazeRuns.Count;
-            //     MazeRun mazeRun = new MazeRun {
-            //         Id = (mazeRunsCount == 0) ? 1 : mazeRunsCount + 1,
-            //         Size = [size[0], size[1]],
-            //         TimeMilliseconds = timeMilliseconds,
-            //         Score = score,
-            //         Map = map
-            //     };
-            //     user.MazeRuns.Add(mazeRun); // TODO: Przetestuj czy to działa
-            //     SaveUsersToJson(UsersList); // TODO: Przetestuj czy to działa
-            //     return mazeRun;
+            //     return UsersList.AsReadOnly();
             // }
-            public static IReadOnlyList<User>? GetAllUsers() {
-                if (UsersList == null) {
-                    return null;
+            private static int setNewUserId() {
+                int? id = (UsersList.Count == 0) ? 1 : UsersList.Count + 1;
+                int newId = (id == null) ? 1 : id.Value;
+                bool isCollide = true;
+                while (isCollide) {
+                    isCollide = false;
+                    for (int i = 0; i < UsersList.Count; i++) {
+                        if (UsersList[i].Id == newId) {
+                            isCollide = true;
+                            newId++;
+                        }
+                    }
                 }
-                return UsersList.AsReadOnly();
+                return newId;
             }
             public static IReadOnlyList<User> GetAllUsersFromJson() {
                 ModelFile.EnsureJsonFileExists(usersJsonPath);

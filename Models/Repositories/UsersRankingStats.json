@@ -1,13 +1,79 @@
 [
   {
-    "UserAccountId": 4,
-    "TotalPlayTimeMilliseconds": 648033,
-    "CompletedMazes": 54,
+    "UserAccountId": 1,
+    "TotalPlayTimeMilliseconds": 361002,
+    "CompletedMazes": 29,
     "BiggestSize": [
-      39,
-      39
+      31,
+      31
     ],
-    "BestMazeSingleScore": 83,
-    "BestMazeRunScore": 636
+    "BestMazeSingleScore": 55,
+    "BestMazeRunScore": 320
+  },
+  {
+    "UserAccountId": 2,
+    "TotalPlayTimeMilliseconds": 1036005,
+    "CompletedMazes": 81,
+    "BiggestSize": [
+      47,
+      47
+    ],
+    "BestMazeSingleScore": 96,
+    "BestMazeRunScore": 812
+  },
+  {
+    "UserAccountId": 3,
+    "TotalPlayTimeMilliseconds": 171002,
+    "CompletedMazes": 13,
+    "BiggestSize": [
+      21,
+      21
+    ],
+    "BestMazeSingleScore": 38,
+    "BestMazeRunScore": 150
+  },
+  {
+    "UserAccountId": 4,
+    "TotalPlayTimeMilliseconds": 1456102,
+    "CompletedMazes": 110,
+    "BiggestSize": [
+      49,
+      49
+    ],
+    "BestMazeSingleScore": 109,
+    "BestMazeRunScore": 1133
+  },
+  {
+    "UserAccountId": 5,
+    "TotalPlayTimeMilliseconds": 483500,
+    "CompletedMazes": 37,
+    "BiggestSize": [
+      31,
+      31
+    ],
+    "BestMazeSingleScore": 67,
+    "BestMazeRunScore": 330
+  },
+  {
+    "UserAccountId": 6,
+    "TotalPlayTimeMilliseconds": 754400,
+    "CompletedMazes": 59,
+    "BiggestSize": [
+      41,
+      41
+    ],
+    "BestMazeSingleScore": 79,
+    "BestMazeRunScore": 690
+  },
+  {
+    "UserAccountId": 7,
+    "TotalPlayTimeMilliseconds": 434000,
+    "CompletedMazes": 32,
+    "BiggestSize": [
+      27,
+      27
+    ],
+    "BestMazeSingleScore": 56,
+    "BestMazeRunScore": 350
   }
 ]

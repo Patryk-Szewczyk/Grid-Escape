@@ -2,8 +2,8 @@ import { WebGPU } from '/script/webgpu/init.js';
 import { ConfigBoard, BoardLegend, Shapes } from './config-board.js';
 
 export class GameLoop {
-    static start(board, onMazeCompleted = null) {
-        _startGameLoop(board, onMazeCompleted);
+    static start(board, onMazeCompleted = null, shouldResetStats = false) {
+        _startGameLoop(board, onMazeCompleted, shouldResetStats);
     }
 }
 
@@ -31,12 +31,13 @@ let bestScore = 0;
 let nextMazeTimeBonusSeconds = FIRST_MAZE_TIME_BONUS_SECONDS;
 
 let isGameRunning = false;
+let isGameOver = false;
 
 let gameState = null;
 
 const pressedKeys = new Set();
 
-function _startGameLoop(board, onMazeCompleted = null) {
+function _startGameLoop(board, onMazeCompleted = null, shouldResetStats = false) {
     if (gameState !== null && gameState.animationFrameId !== 0) {
         cancelAnimationFrame(gameState.animationFrameId);
     }
@@ -46,10 +47,12 @@ function _startGameLoop(board, onMazeCompleted = null) {
     const size_X = ConfigBoard.board.size_X;
     const size_Y = ConfigBoard.board.size_Y;
 
-    if (!isGameRunning) {
+    if (shouldResetStats) {
         resetGameStats();
-        isGameRunning = true;
+        isGameOver = false;
     }
+
+    isGameRunning = true;
 
     currentMazeElapsedSeconds = 0;
     currentMazeSize = `${size_X} × ${size_Y}`;
@@ -983,6 +986,7 @@ function formatGameTime(timeInSeconds) {
 
 function finishGame() {
     isGameRunning = false;
+    isGameOver = true;
 
     pressedKeys.clear();
 
@@ -994,9 +998,8 @@ function finishGame() {
         gameState.animationFrameId = 0;
     }
 
+    updateGameHud();
     addMazeRun();
-
-    console.log('GAME FINISHED');
 }
 
 async function addMazeRun() {
