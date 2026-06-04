@@ -5,16 +5,16 @@ export class GameLoop {
     static start(board, onMazeCompleted = null) {
         _startGameLoop(board, onMazeCompleted);
     }
-
-    // static calculateMazeScore(size, timeInSeconds) {
-    //     return calculateMazeScore(size, timeInSeconds);
-    // }
 }
 
 const START_GAME_TIME_SECONDS = 5; // 30
 const FIRST_MAZE_TIME_BONUS_SECONDS = 6;
 const NEXT_MAZE_TIME_BONUS_STEP_SECONDS = 1;
 const NEXT_MAZE_DELAY_MS = 0;
+
+const SCORE_CALCULATE_POW_BASE = 1.0
+const SCORE_CALCULATE_POW_INCREMENT = 0.005;
+let currentPow = SCORE_CALCULATE_POW_BASE;
 
 let currentMazeSize = '0 × 0';
 
@@ -907,13 +907,18 @@ function resetGameStats() {
 function calculateMazeScore(size, timeInSeconds) {
     const countedTimeInSeconds = Math.ceil(timeInSeconds);
 
-    let score = size[0] + size[1] - countedTimeInSeconds;
+    let score 
+        = Math.pow(size[0], currentPow)
+        + Math.pow(size[1], currentPow)
+        - countedTimeInSeconds;
+
+    currentPow += SCORE_CALCULATE_POW_INCREMENT;
 
     if (score < 0) {
         score = 0;
     }
 
-    return score;
+    return Math.floor(score);
 }
 
 function updateGameHud() {
@@ -1003,9 +1008,7 @@ async function addMazeRun() {
         totalScore: totalScore
     };
 
-    console.log('SEND MAZE RUN DATA:', mazeRunData);
-
-    const response = await fetch('/game/save-maze-run', {
+    const response_Save_MazeRun = await fetch('/game/save-maze-run', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -1013,16 +1016,14 @@ async function addMazeRun() {
         body: JSON.stringify(mazeRunData)
     });
 
-    const responseText = await response.text();
+    const response_Update_UserRankingStats = await fetch('/game/update-user-ranking-stats', {
+        method: 'POST'
+    });
 
-    console.log('SAVE MAZE RUN STATUS:', response.status);
-    console.log('SAVE MAZE RUN RESPONSE:', responseText);
+    const responseResult_Save_MazeRun = await response_Save_MazeRun.text();
+    const responseResult_Update_UserRankingStats = await response_Update_UserRankingStats.text();
 
-    if (!response.ok) {
-        console.error('Nie udało się zapisać wyniku gry.');
-        return;
-    }
-
+    
     const startButton = document.querySelector('#btn-initBoard');
 
     if (startButton !== null) {

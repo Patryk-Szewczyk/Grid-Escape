@@ -1,10 +1,7 @@
-using User = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
 using ServiceUserAccount = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
-// using UsersList = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
 using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 using ModelFile = Grid_Escape.Models.ModelFileJson;
 using System.Text.Json;
-// using Microsoft.AspNetCore.Mvc;
 
 namespace Grid_Escape.Models {
     public class ModelServicesMazeRun {
@@ -14,7 +11,7 @@ namespace Grid_Escape.Models {
                 Directory.GetCurrentDirectory(),
                 "Models",
                 "Repositories",
-                "UsersProfile.json"
+                "MazeRuns.json"
             );
             public static MazeRun? CreateMazeRun(long timeMilliseconds, int completedMazes, int[] biggestSize, int totalScore, int bestScore) {
                 if (MazeRunsList == null) {

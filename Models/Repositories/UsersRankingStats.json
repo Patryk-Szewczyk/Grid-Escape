@@ -1,0 +1,13 @@
+[
+  {
+    "UserAccountId": 4,
+    "TotalPlayTimeMilliseconds": 648033,
+    "CompletedMazes": 54,
+    "BiggestSize": [
+      39,
+      39
+    ],
+    "BestMazeSingleScore": 83,
+    "BestMazeRunScore": 636
+  }
+]

@@ -4,6 +4,7 @@ using UserAccount = Grid_Escape.Models.ModelEntitiesUserAccount.UserAccount;
 using UserAccountServices = Grid_Escape.Models.ModelServicesUserAccount.ServiceUserAccount;
 using MazeRun = Grid_Escape.Models.ModelEntitiesMazeRun.MazeRun;
 using MazeRunServices = Grid_Escape.Models.ModelServicesMazeRun.ServiceMazeRun;
+using ServiceUserRankingStats = Grid_Escape.Models.ModelServicesUserRankingStats.ServiceUserRankingStats;
 
 namespace Grid_Escape.Controllers {
     [Route("page")]
@@ -104,23 +105,8 @@ namespace Grid_Escape.Controllers {
         [HttpPost("save-maze-run")]
         public IActionResult SaveMazeRun([FromBody] MazeRun mazeRun) {
             if (mazeRun == null) {
-                Console.WriteLine("MazeRun == null");
-                return BadRequest(new {
-                    success = false,
-                    message = "Nie odebrano danych MazeRun."
-                });
+                return BadRequest(new { success = false });
             }
-
-            Console.WriteLine("SaveMazeRun");
-            Console.WriteLine($"Time: {mazeRun.TimeMilliseconds}");
-            Console.WriteLine($"Completed mazes: {mazeRun.CompletedMazes}");
-            Console.WriteLine($"Best score: {mazeRun.BestScore}");
-            Console.WriteLine($"Total score: {mazeRun.TotalScore}");
-
-            if (mazeRun.BiggestSize != null) {
-                Console.WriteLine($"Biggest size: {mazeRun.BiggestSize[0]} x {mazeRun.BiggestSize[1]}");
-            }
-
             MazeRunServices.CreateMazeRun(
                 mazeRun.TimeMilliseconds,
                 mazeRun.CompletedMazes,
@@ -128,11 +114,13 @@ namespace Grid_Escape.Controllers {
                 mazeRun.TotalScore,
                 mazeRun.BestScore
             );
+            return Ok(new { success = true });
+        }
 
-            return Ok(new {
-                success = true,
-                message = "MazeRun zapisany poprawnie."
-            });
+        [HttpPost("update-user-ranking-stats")]
+        public IActionResult UpdateUserRankingStats() {
+            ServiceUserRankingStats.UpdateUserRankingStats();
+            return Ok(new { success = true });
         }
     }
 }
