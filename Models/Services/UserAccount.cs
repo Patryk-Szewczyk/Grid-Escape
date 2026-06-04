@@ -32,6 +32,9 @@ namespace Grid_Escape.Models {
                 if (user == null) {
                     return "";
                 }
+                if (user.Name == null) {
+                    return "";
+                }
                 return user.Name;
             }
             public static (User?, bool[]) RegisterUser(string name, string email, string password) {
@@ -69,12 +72,7 @@ namespace Grid_Escape.Models {
                     Id = setNewUserId(),
                     Name = name.Trim(),
                     Email = email.Trim(),
-                    Password = password,
-                    // CompletedMazes = 0,
-                    // TotalRankingScore = 0,
-                    // BestRankingScore = 0,
-                    // TotalPlayTimeMilliseconds = 0,
-                    // MazeRuns = new List<MazeRun>()
+                    Password = password
                 };
                 UsersList.Add(user);
                 SaveUsersToJson(UsersList);
@@ -105,26 +103,20 @@ namespace Grid_Escape.Models {
                 }
                 return (user, [isEmptyEmail, isEmptyPassword, isIncorrectLogin]);
             }
-            // public static IReadOnlyList<User>? GetAllUsers() {
-            //     if (UsersList == null) {
-            //         return null;
-            //     }
-            //     return UsersList.AsReadOnly();
-            // }
             private static int setNewUserId() {
-                int? id = (UsersList.Count == 0) ? 1 : UsersList.Count + 1;
-                int newId = (id == null) ? 1 : id.Value;
-                bool isCollide = true;
-                while (isCollide) {
-                    isCollide = false;
-                    for (int i = 0; i < UsersList.Count; i++) {
-                        if (UsersList[i].Id == newId) {
-                            isCollide = true;
-                            newId++;
-                        }
+                if (UsersList == null) {
+                    return -1;
+                }
+                if (UsersList.Count == 0) {
+                    return 1;
+                }
+                int maxId = UsersList[0].Id;
+                for (int i = 1; i < UsersList.Count; i++) {
+                    if (UsersList[i].Id > maxId) {
+                        maxId = UsersList[i].Id;
                     }
                 }
-                return newId;
+                return maxId + 1;
             }
             public static IReadOnlyList<User> GetAllUsersFromJson() {
                 ModelFile.EnsureJsonFileExists(usersJsonPath);

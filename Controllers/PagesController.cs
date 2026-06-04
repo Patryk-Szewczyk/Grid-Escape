@@ -32,7 +32,7 @@ namespace Grid_Escape.Controllers {
                 return Redirect("/page/login");
             }
 
-            List<MazeRun>? mazeRuns = MazeRunServices.GetAllMazeRunsFromJson()?.ToList();
+            List<MazeRun>? mazeRuns = MazeRunServices.GetUserMazeRunsFromJson()?.ToList(); // TODO: Dla danego użytkownika!!!
             if (mazeRuns == null) {
                 mazeRuns = new List<MazeRun>();
             }
@@ -142,7 +142,7 @@ namespace Grid_Escape.Controllers {
             MazeRunServices.CreateMazeRun(
                 mazeRun.TimeMilliseconds,
                 mazeRun.CompletedMazes,
-                [mazeRun.BiggestSize[0], mazeRun.BiggestSize[1]],
+                (mazeRun.BiggestSize == null) ? [0, 0] : [mazeRun.BiggestSize[0], mazeRun.BiggestSize[1]],
                 mazeRun.TotalScore,
                 mazeRun.BestScore
             );

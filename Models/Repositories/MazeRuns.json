@@ -84,7 +84,7 @@
     "TotalScore": 540
   },
   {
-    "Id": 8,
+    "Id": 89,
     "UserId": 2,
     "TimeMilliseconds": 301250,
     "CompletedMazes": 24,
@@ -754,5 +754,17 @@
     ],
     "BestScore": 0,
     "TotalScore": 0
+  },
+  {
+    "Id": 90,
+    "UserId": 8,
+    "TimeMilliseconds": 18004,
+    "CompletedMazes": 2,
+    "BiggestSize": [
+      11,
+      11
+    ],
+    "BestScore": 16,
+    "TotalScore": 28
   }
 ]

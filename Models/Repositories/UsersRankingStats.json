@@ -75,5 +75,16 @@
     ],
     "BestMazeSingleScore": 56,
     "BestMazeRunScore": 350
+  },
+  {
+    "UserAccountId": 8,
+    "TotalPlayTimeMilliseconds": 18004,
+    "CompletedMazes": 2,
+    "BiggestSize": [
+      11,
+      11
+    ],
+    "BestMazeSingleScore": 16,
+    "BestMazeRunScore": 28
   }
 ]

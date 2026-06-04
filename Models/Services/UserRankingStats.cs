@@ -108,12 +108,6 @@ namespace Grid_Escape.Models {
 
                 SaveUserRankingStatsToJson(UsersRankingStats);
             }
-            // public static IReadOnlyList<UserRankingStats>? GetAllUsersRankingStats() {  
-            //     if (UserRankingStatsList == null) {
-            //         return null;
-            //     }
-            //     return UserRankingStatsList.AsReadOnly();
-            // }
             public static IReadOnlyList<UserRankingStats> GetAllUsersRankingStatsFromJson() {
                 ModelFile.EnsureJsonFileExists(usersRankingStatsJsonPath);
                 string json = File.ReadAllText(usersRankingStatsJsonPath);
