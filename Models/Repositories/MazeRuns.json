@@ -706,5 +706,29 @@
     ],
     "BestScore": 16,
     "TotalScore": 28
+  },
+  {
+    "Id": 91,
+    "UserId": 4,
+    "TimeMilliseconds": 60003,
+    "CompletedMazes": 5,
+    "BiggestSize": [
+      17,
+      17
+    ],
+    "BestScore": 25,
+    "TotalScore": 89
+  },
+  {
+    "Id": 92,
+    "UserId": 9,
+    "TimeMilliseconds": 71002,
+    "CompletedMazes": 6,
+    "BiggestSize": [
+      19,
+      19
+    ],
+    "BestScore": 32,
+    "TotalScore": 120
   }
 ]
