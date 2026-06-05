@@ -5,11 +5,11 @@ export class ConfigBoard {
         sideInviolacy: 50 // % // MIN: 50
     };
     static path = {
-        generatingFromPaths: 1 // 1-2
+        generatingFromPaths: 1 // 1-2 | Obecnie 1, bo nie miałem czasu na 2
     };
-    static gameLoop = {
-        SIZE_field: 1.0,
-        SIZE_wall_joint: 0.2,
+    static gameLoop = {  // Powinienem przenieść tu stałe z gameLoop.js, ale nie miałem na to czasu
+        SIZE_field: 1.0,  // ^ i tak w pzyszłości wrzucę projekt na githuba ale jak posprzątam go i ulepszę ;)
+        SIZE_wall_joint: 0.2,  // ^ więc i tak wiele rzeczy będzie zmienionych i nieaktyalnych
         SIZE_player: 0.5,
         SPEED_player: 5.0
     }

@@ -7,7 +7,7 @@ export class GameLoop {
     }
 }
 
-const START_GAME_TIME_SECONDS = 5; // 30
+const START_GAME_TIME_SECONDS = 20;
 const FIRST_MAZE_TIME_BONUS_SECONDS = 6;
 const NEXT_MAZE_TIME_BONUS_STEP_SECONDS = 1;
 const NEXT_MAZE_DELAY_MS = 0;
