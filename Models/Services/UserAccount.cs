@@ -135,11 +135,14 @@ namespace Grid_Escape.Models {
                 string json = JsonSerializer.Serialize(users, ModelFile.jsonOptions);
                 File.WriteAllText(usersJsonPath, json);
             }
-            public static bool DeleteUserFromJson(int userId) {
+            public static bool DeleteUserFromJson() {
+                if (loggedUser == null) {
+                    return false;
+                }
                 List<User> users = GetAllUsersFromJson().ToList();
                 User? userToDelete = null;
                 for (int i = 0; i < users.Count; i++) {
-                    if (Equals(users[i].Id, userId)) {
+                    if (Equals(users[i].Id, loggedUser.Id)) {
                         userToDelete = users[i];
                         break;
                     }

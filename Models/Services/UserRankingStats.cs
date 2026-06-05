@@ -125,13 +125,13 @@ namespace Grid_Escape.Models {
                 string json = JsonSerializer.Serialize(usersRankingStats, ModelFile.jsonOptions);
                 File.WriteAllText(usersRankingStatsJsonPath, json);
             }
-            public static bool DeleteMazeRunFromJson() {
+            public static bool DeleteUserRankingStats() {
                 if (ServiceUserAccount.loggedUser == null) {
                     return false;
                 }
                 List<UserRankingStats> usersRankingStats = GetAllUsersRankingStatsFromJson().ToList();
                 UserRankingStats? userRankingStatsToDelete = null;
-                for (int i = usersRankingStats.Count - 1; i >= 0; i--) {
+                for (int i = 0; i < usersRankingStats.Count; i++) {
                     if (Equals(usersRankingStats[i].UserAccountId, ServiceUserAccount.loggedUser.Id)) {
                         userRankingStatsToDelete = usersRankingStats[i];
                     }

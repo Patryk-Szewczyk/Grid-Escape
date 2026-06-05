@@ -276,66 +276,6 @@
     "TotalScore": 190
   },
   {
-    "Id": 24,
-    "UserId": 5,
-    "TimeMilliseconds": 35000,
-    "CompletedMazes": 2,
-    "BiggestSize": [
-      11,
-      11
-    ],
-    "BestScore": 14,
-    "TotalScore": 25
-  },
-  {
-    "Id": 25,
-    "UserId": 5,
-    "TimeMilliseconds": 98000,
-    "CompletedMazes": 8,
-    "BiggestSize": [
-      25,
-      25
-    ],
-    "BestScore": 52,
-    "TotalScore": 210
-  },
-  {
-    "Id": 26,
-    "UserId": 5,
-    "TimeMilliseconds": 126000,
-    "CompletedMazes": 10,
-    "BiggestSize": [
-      29,
-      29
-    ],
-    "BestScore": 67,
-    "TotalScore": 310
-  },
-  {
-    "Id": 27,
-    "UserId": 5,
-    "TimeMilliseconds": 144000,
-    "CompletedMazes": 11,
-    "BiggestSize": [
-      31,
-      31
-    ],
-    "BestScore": 62,
-    "TotalScore": 330
-  },
-  {
-    "Id": 28,
-    "UserId": 5,
-    "TimeMilliseconds": 80500,
-    "CompletedMazes": 6,
-    "BiggestSize": [
-      21,
-      21
-    ],
-    "BestScore": 39,
-    "TotalScore": 115
-  },
-  {
     "Id": 29,
     "UserId": 6,
     "TimeMilliseconds": 240000,

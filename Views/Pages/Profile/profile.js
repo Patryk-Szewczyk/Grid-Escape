@@ -99,5 +99,13 @@ function initializeProfilePage() {
         }
     }
 }
-
 initializeProfilePage();
+
+function setDeleteButtonLogic() {
+    document.querySelector('.profile-card__delete-button').addEventListener('click', async function() {
+        await fetch('/account/delete', {
+            method: 'DELETE'
+        });
+    }, false);
+}
+setDeleteButtonLogic();

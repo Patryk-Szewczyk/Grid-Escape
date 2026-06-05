@@ -32,7 +32,7 @@ namespace Grid_Escape.Controllers {
                 return Redirect("/page/login");
             }
 
-            List<MazeRun>? mazeRuns = MazeRunServices.GetUserMazeRunsFromJson()?.ToList(); // TODO: Dla danego użytkownika!!!
+            List<MazeRun>? mazeRuns = MazeRunServices.GetUserMazeRunsFromJson()?.ToList();
             if (mazeRuns == null) {
                 mazeRuns = new List<MazeRun>();
             }
@@ -120,7 +120,7 @@ namespace Grid_Escape.Controllers {
                 return View("~/Views/Pages/Login/Login.cshtml");
             }
             UserAccountServices.loggedUser = user;
-            ModelConsole.ConsoleWriteList(new List<UserAccount> {user});
+            // ModelConsole.ConsoleWriteList(new List<UserAccount> {user});
             return Redirect("/page/menu");
         }
 
@@ -129,6 +129,15 @@ namespace Grid_Escape.Controllers {
             UserAccountServices.loggedUser = null;
             // ModelConsole.ConsoleWriteList(new List<User> {Users.loggedUser});
             return Redirect("/page/login");
+        }
+
+        [HttpDelete("delete")]
+        public IActionResult DeleteAccount() {
+            UserAccountServices.DeleteUserFromJson();
+            MazeRunServices.DeleteMazeRunFromJson();
+            ServiceUserRankingStats.DeleteUserRankingStats();
+            UserAccountServices.loggedUser = null;
+            return Redirect("page/login");
         }
     }
 
