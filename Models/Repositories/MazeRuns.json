@@ -730,5 +730,89 @@
     ],
     "BestScore": 32,
     "TotalScore": 120
+  },
+  {
+    "Id": 93,
+    "UserId": 4,
+    "TimeMilliseconds": 175040,
+    "CompletedMazes": 8,
+    "BiggestSize": [
+      23,
+      23
+    ],
+    "BestScore": 39,
+    "TotalScore": 196
+  },
+  {
+    "Id": 94,
+    "UserId": 4,
+    "TimeMilliseconds": 20000,
+    "CompletedMazes": 0,
+    "BiggestSize": [
+      7,
+      7
+    ],
+    "BestScore": 0,
+    "TotalScore": 0
+  },
+  {
+    "Id": 95,
+    "UserId": 4,
+    "TimeMilliseconds": 20002,
+    "CompletedMazes": 0,
+    "BiggestSize": [
+      7,
+      7
+    ],
+    "BestScore": 0,
+    "TotalScore": 0
+  },
+  {
+    "Id": 96,
+    "UserId": 4,
+    "TimeMilliseconds": 83003,
+    "CompletedMazes": 7,
+    "BiggestSize": [
+      21,
+      21
+    ],
+    "BestScore": 34,
+    "TotalScore": 156
+  },
+  {
+    "Id": 97,
+    "UserId": 4,
+    "TimeMilliseconds": 20003,
+    "CompletedMazes": 0,
+    "BiggestSize": [
+      51,
+      51
+    ],
+    "BestScore": 0,
+    "TotalScore": 0
+  },
+  {
+    "Id": 98,
+    "UserId": 4,
+    "TimeMilliseconds": 20007,
+    "CompletedMazes": 0,
+    "BiggestSize": [
+      51,
+      51
+    ],
+    "BestScore": 0,
+    "TotalScore": 0
+  },
+  {
+    "Id": 99,
+    "UserId": 4,
+    "TimeMilliseconds": 71006,
+    "CompletedMazes": 6,
+    "BiggestSize": [
+      19,
+      19
+    ],
+    "BestScore": 26,
+    "TotalScore": 118
   }
 ]

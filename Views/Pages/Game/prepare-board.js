@@ -553,10 +553,6 @@ function _setPath(board = [], gatesBeginPathPoints = []) {
     return board;
 }
 
-
-
-
-
 function _setOffshoots(board = []) {
     const size_X = ConfigBoard.board.size_X;
     const size_Y = ConfigBoard.board.size_Y;
@@ -802,12 +798,3 @@ function _setOffshoots(board = []) {
         }
     }
 }
-
-
-
-
-
-
-
-
-// console.log('UPDATE');

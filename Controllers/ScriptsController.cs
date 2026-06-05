@@ -54,7 +54,7 @@ namespace Grid_Escape.Controllers {
             return ReturnPhysicalFile("WebGPU","board-init.js");
         }
 
-        private IActionResult ReturnPhysicalFile(params string[] pathParts) {  // TODO: Zostaw to dla dokumentacji
+        private IActionResult ReturnPhysicalFile(params string[] pathParts) {
             //string[] fullPathParts = new string[pathParts.Length + 1];
             //fullPathParts[0] = environment.ContentRootPath;
             //for (int i = 0; i < pathParts.Length; i++) {

@@ -137,6 +137,7 @@ namespace Grid_Escape.Models {
                     }
                     if (userRankingStatsToDelete != null) {
                         usersRankingStats.Remove(userRankingStatsToDelete);
+                        break;
                     }
                 }
                 SaveUserRankingStatsToJson(usersRankingStats);
